@@ -2,11 +2,11 @@
 
 # Glyft
 
-**Open-source graphics editing for developers who are not designers.**
+**A local-first graphics editor for developers shipping web assets.**
 
-Create OG images, banners, social cards, thumbnails, and other web assets in a local-first browser editor.
+Create OG images, social cards, banners, thumbnails, icons, and screenshots without leaving the browser.
 
-[Open Glyft](https://glyft.vercel.app) · [Launch the editor](https://glyft.vercel.app/editor) · [Report an issue](https://github.com/cadornajansen/glyft/issues) · [Contribute](CONTRIBUTING.md)
+[Open Glyft](https://glyft.vercel.app) · [Launch editor](https://glyft.vercel.app/editor) · [Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/cadornajansen/glyft/issues)
 
 [![CI](https://github.com/cadornajansen/glyft/actions/workflows/ci.yml/badge.svg)](https://github.com/cadornajansen/glyft/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-7c3aed.svg)](LICENSE)
@@ -17,59 +17,26 @@ Create OG images, banners, social cards, thumbnails, and other web assets in a l
 
 </div>
 
-## What is Glyft?
+## Why Glyft?
 
-Glyft is a browser-based graphics editor designed around a developer workflow. It provides a focused canvas, familiar editing controls, local project storage, portable templates, and production-ready export formats without requiring an account or backend service.
+Developer-facing assets are usually small, frequent, and annoyingly disruptive: an OG image for a release, a thumbnail for a demo, a social card, or an icon. Glyft keeps that work in a focused browser editor with familiar canvas controls and no account requirement.
 
-Projects are stored in IndexedDB on the current device. The editor runs entirely in the browser and is available at [`/editor`](https://glyft.vercel.app/editor).
+- **Local-first:** projects live in IndexedDB on the current browser and device.
+- **Fast to use:** create an asset, edit it, and export it without a backend workflow.
+- **Portable:** share reusable designs as `.glyft` template files.
+- **Built for contributors:** React, TypeScript, Fabric.js, Vitest, and a small local-first architecture.
 
-> **Status:** `v0.1.0` is a prerelease. Core editing and export workflows are usable, but some edge cases and advanced recovery behavior are still being refined.
+> **Project data stays in this browser.** Export a template or recovery artifact before clearing browser storage, changing browsers, or moving to another machine.
 
-## Highlights
+## Start in two minutes
 
-- Artboard-based editing with pan and zoom
-- Text, shapes, lines, arrows, images, and SVG image import
-- Fill, stroke, opacity, typography, shadows, and transforms
-- Layer naming, visibility, locking, grouping, and reordering
-- Undo and redo history
-- Local-first project persistence with autosave
-- PNG, JPEG, WebP, and SVG export
-- Portable `.glyft` template import and export
-- High-resolution raster export
-- Keyboard shortcuts and compact canvas controls
+### Use the hosted editor
 
-## Why local-first?
+Open [glyft.vercel.app/editor](https://glyft.vercel.app/editor), create a project, edit, and export.
 
-Glyft does not require an account or application backend for the editor itself. Project data remains in the browser unless you explicitly export it.
+### Run it locally
 
-This makes the app useful for quick developer-facing assets while keeping the workflow simple:
-
-```text
-open editor → create asset → export file
-```
-
-No sign-in, upload queue, or server-side project storage is required.
-
-## Tech stack
-
-| Area | Technology |
-| --- | --- |
-| Interface | React 19, TypeScript, Tailwind CSS |
-| Canvas | Fabric.js |
-| Application state | Zustand |
-| Local persistence | Dexie, IndexedDB |
-| Build tooling | Vite |
-| Tests | Vitest, fake-indexeddb |
-| Deployment | Vercel |
-
-## Local development
-
-### Requirements
-
-- Node.js 22
-- npm
-
-### Setup
+Requirements: Node.js 22 and npm. npm is the repository's supported package manager; `package-lock.json` is authoritative.
 
 ```bash
 git clone https://github.com/cadornajansen/glyft.git
@@ -78,15 +45,67 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000` for the landing page or `http://localhost:3000/editor` for the editor.
+Then open:
 
-### Commands
+- `http://localhost:3000` - landing page
+- `http://localhost:3000/editor` - editor
+
+## What you can do
+
+### Build an asset
+
+1. Create a project or choose a starter preset.
+2. Add rectangles, circles, lines, arrows, text, images, or SVGs.
+3. Use the properties panel for size, fill, stroke, opacity, typography, shadows, and transforms.
+4. Organize layers with names, visibility, locking, grouping, and ordering.
+5. Export PNG, JPEG, WebP, or SVG.
+
+### Reuse a design
+
+Use **Export -> Save as template** to create a portable `.glyft` package. Use **Import .glyft** to load it into a new project. Template packages can include referenced image assets; installed fonts are referenced by family name and are not bundled.
+
+### Recover from damaged project data
+
+Glyft validates stored canvas documents before reconstructing Fabric objects. Invalid individual objects are skipped with a warning; a fatal document error opens a recovery dialog where you can download the original project record before replacing or deleting it.
+
+## Editor shortcuts
+
+| Action | Shortcut |
+| --- | --- |
+| Select | `V` |
+| Pan | `H` or hold `Space` and drag |
+| Add rectangle | `R` |
+| Add circle | `C` |
+| Add text | `T` |
+| Import image | `I` |
+| Delete selection | `Delete` / `Backspace` |
+| Copy / paste | `Cmd/Ctrl + C` / `Cmd/Ctrl + V` |
+| Undo / redo | `Cmd/Ctrl + Z` / `Cmd/Ctrl + Shift + Z` or `Cmd/Ctrl + Y` |
+| Duplicate | `Cmd/Ctrl + D` |
+| Group | `Cmd/Ctrl + G` |
+| Fit document | `Cmd/Ctrl + 0` |
+| Zoom to 100% | `Cmd/Ctrl + 1` |
+
+## Local-first data model
+
+Glyft has no editor backend. A project record contains its metadata, thumbnail, and serialized canvas document; Dexie persists that record in IndexedDB.
+
+```text
+edit canvas
+  -> CanvasController serializes a versioned document
+  -> autosave writes the project record transactionally
+  -> IndexedDB stores it in the current browser
+```
+
+Exports are generated from document coordinates, not the current pan or zoom. The visible workspace state does not change exported composition or dimensions.
+
+## Development commands
 
 ```bash
-npm run dev      # start the Vite development server
-npm run lint     # run the TypeScript check
-npm run test     # run the Vitest suite
-npm run build    # create a production build
+npm run dev      # Vite development server on port 3000
+npm run lint     # TypeScript type-check
+npm run test     # Vitest unit tests
+npm run build    # production build
 npm run preview  # preview the production build
 ```
 
@@ -98,54 +117,74 @@ npm run test
 npm run build
 ```
 
-## Architecture
+GitHub Actions runs the same install, type-check, test, and build sequence for pull requests targeting `main`.
 
-Glyft separates React UI state, document persistence, and Fabric canvas behavior.
-
-```text
-React interface
-      ↓
-Zustand editor state
-      ↓
-CanvasController and canvas services
-      ↓
-Fabric.js canvas
-      ↓
-Dexie / IndexedDB
-```
-
-Important areas of the repository:
+## Architecture at a glance
 
 ```text
 src/
-├── canvas/       canvas orchestration, object restoration, history, export
-├── components/   editor panels, toolbar, layers, dialogs
-├── db/           IndexedDB persistence and transaction-safe updates
-├── pages/        landing and editor route wrappers
-├── stores/       Zustand editor state
-├── templates/    portable .glyft packages and template catalog
-└── App.tsx       editor shell and project lifecycle
+├── app/                         application composition, routing, global styles
+├── features/
+│   ├── editor/
+│   │   ├── canvas/              Fabric controller, documents, history, viewport, selection
+│   │   ├── components/          toolbar, properties, layers, status, export UI
+│   │   ├── export/              document-coordinate export service
+│   │   └── state/               Zustand editor state and UI contracts
+│   ├── projects/
+│   │   ├── persistence/         Dexie records and safe transactional updates
+│   │   ├── recovery/            corrupt-project recovery download and dialog
+│   │   └── session/             project activation, switching, autosave sequencing
+│   └── templates/               portable .glyft packages and template catalog
+├── components/                  application-level sidebar shell
+└── pages/                       landing and editor route wrappers
 ```
 
-Document coordinates are stored independently from pan and zoom. Viewport transforms are not persisted as object positions.
+The boundaries that matter most:
 
-## Project principles
+- **Canvas owns document behavior.** Fabric object restoration, validation, history, selection, viewport, and export coordinates live under `features/editor/canvas` or `features/editor/export`.
+- **Projects own persistence.** Database writes and active-project lifecycle code stay under `features/projects`.
+- **Templates consume contracts.** Portable templates use project and canvas document contracts but do not own project persistence.
+- **React owns UI.** Prefer React state and components over injected DOM behavior.
 
-- **Local by default.** Project data stays on the current device.
-- **Product before decoration.** The editor should remain fast, direct, and understandable.
-- **Preserve documents.** Changes to persistence and serialization must remain backward-compatible where practical.
-- **React owns UI.** New interface behavior should use React integration points instead of DOM injection.
-- **Small, reviewable changes.** Focused pull requests are preferred over broad rewrites.
+For repository-specific rules and current architectural context, read [AGENTS.md](AGENTS.md).
 
 ## Contributing
 
-Bug reports, focused fixes, tests, documentation, and scoped feature proposals are welcome.
+Contributions are welcome, especially focused fixes, tests, documentation, and well-scoped feature proposals.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before starting a change. For larger features, open an issue first so the implementation can be discussed against the current architecture and roadmap.
+1. Search [issues](https://github.com/cadornajansen/glyft/issues) before starting.
+2. For larger features or architectural work, open or discuss an issue first.
+3. Branch from `main`; keep one concern per pull request.
+4. Preserve existing project, template, and canvas document compatibility.
+5. Run lint, tests, and build; manually test the affected editor workflow.
+6. Include screenshots or a short recording for visible UI changes.
 
-- [Browse issues](https://github.com/cadornajansen/glyft/issues)
-- [Open a bug report](https://github.com/cadornajansen/glyft/issues/new)
-- [View releases](https://github.com/cadornajansen/glyft/releases)
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the complete contribution guide and [AGENTS.md](AGENTS.md) for architecture and implementation constraints.
+
+### Good first contribution areas
+
+- Regression tests for persistence, canvas documents, history, and export
+- Accessibility and keyboard-flow improvements
+- Focused editor fixes with a manual reproduction case
+- Documentation improvements and examples
+- Template catalog additions with portable assets
+
+### Compatibility checklist for canvas changes
+
+Canvas work can affect several systems at once. When relevant, verify:
+
+- fresh project creation and project reload;
+- undo and redo;
+- autosave without unrelated metadata loss;
+- `.glyft` template import/export;
+- PNG, JPEG, WebP, and SVG export;
+- malformed-document recovery behavior.
+
+## Current limitations
+
+- Projects are browser-local; there is not yet a full cross-browser project backup/import workflow.
+- Fonts are not bundled with templates.
+- Browser interaction and pixel-level rendering still need manual validation beyond the unit suite.
 
 ## License
 
