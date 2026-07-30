@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useEditorStore } from "../state/editorStore";
 import { ExportDropdown, type ExportFormat } from "./ExportDropdown";
+import type { Project } from "../../../types";
 
 interface ToolbarProps {
   onAddRectangle: () => void;
@@ -28,6 +29,7 @@ interface ToolbarProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onExport: (format: ExportFormat) => void | Promise<void>;
+  onImportCandidate: (project: Project) => Promise<unknown>;
   onAddImage: (url: string) => void;
 }
 
@@ -43,6 +45,7 @@ export function Toolbar({
   onZoomIn,
   onZoomOut,
   onExport,
+  onImportCandidate,
   onAddImage,
 }: ToolbarProps) {
   const {
@@ -280,7 +283,7 @@ export function Toolbar({
               </div>
             </div>
 
-            <ExportDropdown onExport={onExport} />
+            <ExportDropdown onExport={onExport} onImportCandidate={onImportCandidate} />
           </>
         )}
       </div>

@@ -12,14 +12,16 @@ import {
 import { useEditorStore } from "../state/editorStore";
 import {
   downloadProjectAsTemplate,
-  importPortableTemplateFile,
 } from "../../templates/portability/portableTemplate";
+import { useTemplateImport } from "../../templates/hooks/useTemplateImport";
+import type { Project } from "../../../types";
 
 export type ExportFormat = "png" | "jpeg" | "webp" | "svg";
 type ExportOperation = ExportFormat | "template";
 
 interface ExportDropdownProps {
   onExport: (format: ExportFormat) => void | Promise<void>;
+  onImportCandidate(project: Project): Promise<unknown>;
 }
 
 const exportOptions: Array<{
@@ -59,17 +61,23 @@ const exportOptions: Array<{
   },
 ];
 
-export function ExportDropdown({ onExport }: ExportDropdownProps) {
+export function ExportDropdown({ onExport, onImportCandidate }: ExportDropdownProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
-  const currentProjectId = useEditorStore((state) => state.currentProjectId);
+  const currentProject = useEditorStore((state) => state.currentProject);
   const [isOpen, setIsOpen] = useState(false);
-  const [isImporting, setIsImporting] = useState(false);
   const [activeOperation, setActiveOperation] = useState<ExportOperation | null>(
     null,
   );
   const [completedOperation, setCompletedOperation] =
     useState<ExportOperation | null>(null);
+  const templateImport = useTemplateImport({
+    onCandidate: onImportCandidate,
+    onWarnings: (warnings) => {
+      if (warnings.length) window.alert(warnings.length === 1 ? "Template imported with one damaged element skipped." : `Template imported with ${warnings.length} damaged elements skipped.`);
+    },
+    onError: (error) => window.alert(error instanceof Error ? error.message : "Template import failed."),
+  });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -96,7 +104,7 @@ export function ExportDropdown({ onExport }: ExportDropdownProps) {
   };
 
   const handleExport = async (format: ExportFormat) => {
-    if (activeOperation || isImporting) return;
+    if (activeOperation || templateImport.isImporting) return;
     setActiveOperation(format);
     setCompletedOperation(null);
     try {
@@ -108,11 +116,11 @@ export function ExportDropdown({ onExport }: ExportDropdownProps) {
   };
 
   const handleTemplateExport = async () => {
-    if (activeOperation || isImporting || !currentProjectId) return;
+    if (activeOperation || templateImport.isImporting || !currentProject) return;
     setActiveOperation("template");
     setCompletedOperation(null);
     try {
-      await downloadProjectAsTemplate(currentProjectId);
+      await downloadProjectAsTemplate(currentProject);
       markCompleted("template");
     } catch (error) {
       window.alert(
@@ -126,29 +134,13 @@ export function ExportDropdown({ onExport }: ExportDropdownProps) {
   const handleTemplateImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file || isImporting || activeOperation) return;
+    if (!file || templateImport.isImporting || activeOperation) return;
 
-    setIsImporting(true);
     setIsOpen(false);
-    try {
-      const imported = await importPortableTemplateFile(file);
-      if (imported.warnings.length > 0) {
-        window.alert(
-          imported.warnings.length === 1
-            ? "Template imported with one damaged element skipped."
-            : `Template imported with ${imported.warnings.length} damaged elements skipped.`,
-        );
-      }
-      window.location.reload();
-    } catch (error) {
-      window.alert(
-        error instanceof Error ? error.message : "Template import failed.",
-      );
-      setIsImporting(false);
-    }
+    await templateImport.importFile(file);
   };
 
-  const isBusy = Boolean(activeOperation) || isImporting;
+  const isBusy = Boolean(activeOperation) || templateImport.isImporting;
 
   return (
     <div ref={rootRef} className="relative flex items-center gap-1.5">
@@ -160,12 +152,12 @@ export function ExportDropdown({ onExport }: ExportDropdownProps) {
         title="Import a portable Glyft template"
         className="flex h-8 items-center gap-1.5 rounded-md border border-[#333] bg-[#171717] px-2.5 text-[10px] font-semibold text-[#a1a1a1] transition-colors hover:bg-[#232323] hover:text-white disabled:cursor-wait disabled:opacity-55"
       >
-        {isImporting ? (
+        {templateImport.isImporting ? (
           <LoaderCircle size={12} className="animate-spin" />
         ) : (
           <FileUp size={12} />
         )}
-        <span>{isImporting ? "Importing…" : "Import .glyft"}</span>
+        <span>{templateImport.isImporting ? "Importing…" : "Import .glyft"}</span>
       </button>
       <input
         ref={importInputRef}
@@ -254,7 +246,7 @@ export function ExportDropdown({ onExport }: ExportDropdownProps) {
             id="export-template"
             type="button"
             role="menuitem"
-            disabled={isBusy || !currentProjectId}
+            disabled={isBusy || !currentProject}
             onClick={() => void handleTemplateExport()}
             className="group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-[#2b2b2b] disabled:cursor-not-allowed disabled:opacity-45"
           >

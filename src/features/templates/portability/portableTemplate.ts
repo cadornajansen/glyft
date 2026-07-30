@@ -1,4 +1,3 @@
-import { getProjectById, saveProject } from "../../projects/persistence/projectDb";
 import {
   CANVAS_DOCUMENT_VERSION,
   type CanvasDocument,
@@ -245,10 +244,7 @@ export async function createPortableTemplatePackage(
   };
 }
 
-export async function downloadProjectAsTemplate(projectId: string): Promise<void> {
-  const project = await getProjectById(projectId);
-  if (!project) throw new Error("Project could not be found.");
-
+export async function downloadProjectAsTemplate(project: Project): Promise<void> {
   const template = await createPortableTemplatePackage(project);
   const contents = JSON.stringify(template);
   if (new Blob([contents]).size > MAX_TEMPLATE_FILE_BYTES) {
@@ -289,7 +285,6 @@ export async function importPortableTemplatePackage(
     thumbnail: template.preview,
     canvasData: JSON.stringify(parsedDocument.document),
   };
-  await saveProject(project);
   return { project, warnings: parsedDocument.warnings };
 }
 
