@@ -44,6 +44,8 @@ export default function App() {
     setCanvasLoadError,
     canvasLoadWarnings,
     setCanvasLoadWarnings,
+    historyError,
+    setHistoryError,
   } = useEditorStore();
 
   const [isSaving, setIsSaving] = useState(false);
@@ -915,12 +917,29 @@ export default function App() {
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
           <p className="flex-1 text-zinc-200">
             {canvasLoadWarnings.length === 1
-              ? "One damaged element was skipped while opening this project."
-              : `${canvasLoadWarnings.length} damaged elements were skipped while opening this project.`}
+              ? "One damaged element was skipped while restoring the canvas."
+              : `${canvasLoadWarnings.length} damaged elements were skipped while restoring the canvas.`}
           </p>
           <button
             type="button"
             onClick={() => setCanvasLoadWarnings([])}
+            className="text-xs font-medium text-zinc-400 hover:text-zinc-100"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {historyError && !canvasLoadError && (
+        <div
+          role="alert"
+          className="fixed right-4 top-32 z-40 flex max-w-sm items-start gap-3 rounded-lg border border-red-500/30 bg-zinc-900 p-3 text-sm shadow-xl"
+        >
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+          <p className="flex-1 text-zinc-200">{historyError}</p>
+          <button
+            type="button"
+            onClick={() => setHistoryError(null)}
             className="text-xs font-medium text-zinc-400 hover:text-zinc-100"
           >
             Dismiss

@@ -16,6 +16,7 @@ import { CanvasServices } from "./CanvasServices";
 import { useEditorStore, type ActiveProperties } from "../stores/editorStore";
 import { type CanvasObjectData, type Project } from "../types";
 import { type CanvasDocumentWarning } from "./CanvasDocumentValidator";
+import { type CanvasRestoreResult } from "./CanvasHistoryManager";
 
 export class CanvasController {
   public canvas: FabricCanvas | null = null;
@@ -195,24 +196,25 @@ export class CanvasController {
     return this.services.documents.parse(canvasData);
   }
 
-  private async loadObjects(objectsData: CanvasObjectData[]) {
-    if (!this.canvas || !this.services || this.disposed) return;
+  private async loadObjects(objectsData: CanvasObjectData[]): Promise<boolean> {
+    if (!this.canvas || !this.services || this.disposed) return false;
 
     for (const objectData of objectsData) {
-      if (!this.canvas || this.disposed) return;
+      if (!this.canvas || this.disposed) return false;
 
       try {
         const object = await this.services.objects.create(objectData);
-        if (object && this.canvas && !this.disposed) {
-          this.canvas.add(object);
-        }
+        if (this.disposed || !this.canvas) return false;
+        if (object) this.canvas.add(object);
       } catch (error) {
         console.error("Failed to load object:", error);
       }
     }
 
+    if (!this.canvas || this.disposed) return false;
     this.canvas.requestRenderAll();
     this.updateLayersList();
+    return true;
   }
   private enforceDocumentOrigin() {
     if (!this.artboard) return;
@@ -546,9 +548,7 @@ export class CanvasController {
 
     void this.services.history
       .undo(this.getCleanCanvasJSON())
-      .then((changed) => {
-        if (changed) void this.triggerAutosave();
-      })
+      .then((result) => this.handleHistoryRestoreResult("undo", result))
       .catch((error) => {
         console.error("Failed to undo canvas state:", error);
       });
@@ -558,12 +558,31 @@ export class CanvasController {
 
     void this.services.history
       .redo(this.getCleanCanvasJSON())
-      .then((changed) => {
-        if (changed) void this.triggerAutosave();
-      })
+      .then((result) => this.handleHistoryRestoreResult("redo", result))
       .catch((error) => {
         console.error("Failed to redo canvas state:", error);
       });
+  }
+  private handleHistoryRestoreResult(
+    action: "undo" | "redo",
+    result: CanvasRestoreResult | null,
+  ): void {
+    if (!result || result.status === "aborted") return;
+
+    if (result.status === "failed") {
+      console.error(`Failed to ${action} canvas state:`, result.error);
+      useEditorStore.getState().setHistoryError(
+        `Could not ${action}. Your canvas was left unchanged.`,
+      );
+      return;
+    }
+
+    const store = useEditorStore.getState();
+    store.setHistoryError(null);
+    if (result.warnings.length > 0) {
+      this.onLoadWarningsCallback?.(result.warnings);
+    }
+    void this.triggerAutosave();
   }
   private getCleanCanvasJSON(): string {
     if (!this.canvas || !this.services) return "";
@@ -584,45 +603,67 @@ export class CanvasController {
       templateVersion: this.documentTemplateVersion,
     });
   }
-  private async loadCanvasStateFromJSON(jsonString: string) {
-    if (!this.canvas) return;
+  private async loadCanvasStateFromJSON(
+    jsonString: string,
+  ): Promise<CanvasRestoreResult> {
+    if (this.disposed || !this.canvas) return { status: "aborted" };
 
-    // Snapshot non-artboard objects so we can roll back if restoration fails
-    const preClearObjects = this.canvas
-      .getObjects()
-      .filter((obj) => !(obj as any).isArtboard);
-
-    // Clear everything except artboard
-    const allObjects = this.canvas.getObjects().slice();
-    for (const obj of allObjects) {
-      if (!(obj as any).isArtboard) {
-        this.canvas.remove(obj);
-      }
+    let parsed;
+    try {
+      parsed = this.parseCanvasDocument(jsonString);
+    } catch (error) {
+      return {
+        status: "failed",
+        error: error instanceof Error ? error : new Error(String(error)),
+      };
     }
+
+    const previousSnapshot = this.getCleanCanvasJSON();
 
     try {
-      const parsed = this.parseCanvasDocument(jsonString);
-      this.documentTemplateVersion = parsed.document.templateVersion;
-
-      if (this.artboard && parsed.document.background) {
-        this.artboard.set({ fill: parsed.document.background });
-      }
-
-      await this.loadObjects(parsed.document.objects);
+      const restored = await this.applyParsedCanvasDocument(parsed);
+      if (!restored) return { status: "aborted" };
+      return { status: "success", warnings: parsed.warnings };
     } catch (error) {
-      // Restoration failed — put the pre-clear objects back so the canvas
-      // is not left blank and history remains operable.
-      console.error("Failed to load canvas state, rolling back:", error);
-      for (const obj of preClearObjects) {
-        this.canvas.add(obj);
+      if (!this.disposed) {
+        try {
+          const previous = this.parseCanvasDocument(previousSnapshot);
+          await this.applyParsedCanvasDocument(previous);
+        } catch (rollbackError) {
+          console.error("Failed to roll back canvas history restoration:", rollbackError);
+        }
       }
-      this.canvas.renderAll();
-      this.updateZundandUI();
-      throw error;
+
+      return this.disposed
+        ? { status: "aborted" }
+        : {
+            status: "failed",
+            error: error instanceof Error ? error : new Error(String(error)),
+          };
+    }
+  }
+
+  private async applyParsedCanvasDocument(
+    parsed: ReturnType<CanvasController["parseCanvasDocument"]>,
+  ): Promise<boolean> {
+    if (this.disposed || !this.canvas) return false;
+
+    for (const object of this.canvas.getObjects().slice()) {
+      if (!(object as any).isArtboard) this.canvas.remove(object);
     }
 
+    this.documentTemplateVersion = parsed.document.templateVersion;
+    if (this.artboard && parsed.document.background) {
+      this.artboard.set({ fill: parsed.document.background });
+    }
+
+    if (!(await this.loadObjects(parsed.document.objects))) return false;
+    if (this.disposed || !this.canvas) return false;
+
+    this.enforceDocumentOrigin();
     this.canvas.renderAll();
     this.updateZundandUI();
+    return true;
   }
 
   // OBJECT GENERATION
@@ -1321,7 +1362,14 @@ export class CanvasController {
 
   // AUTOSAVE TRIGGER
   public async triggerAutosave() {
-    if (!this.canvas || !this.onProjectSaveCallback || this.disposed) return;
+    if (
+      !this.canvas ||
+      !this.onProjectSaveCallback ||
+      this.disposed ||
+      this.services?.history.isApplying
+    ) {
+      return;
+    }
 
     try {
       const thumbnail = await this.generateThumbnailDataURL();

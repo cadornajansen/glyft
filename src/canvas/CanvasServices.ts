@@ -1,7 +1,7 @@
 import type { Canvas as FabricCanvas, Rect } from "fabric";
 import { useEditorStore } from "../stores/editorStore";
 import { CanvasDocumentSerializer } from "./CanvasDocumentSerializer";
-import { CanvasHistoryManager } from "./CanvasHistoryManager";
+import { CanvasHistoryManager, type CanvasRestoreResult } from "./CanvasHistoryManager";
 import { CanvasImageService } from "./CanvasImageService";
 import { CanvasLayerService } from "./CanvasLayerService";
 import { CanvasObjectFactory } from "./CanvasObjectFactory";
@@ -13,7 +13,7 @@ export interface CanvasServicesOptions {
   canvas: FabricCanvas;
   artboard: Rect;
   isDisposed: () => boolean;
-  restoreHistorySnapshot: (snapshot: string) => Promise<void> | void;
+  restoreHistorySnapshot: (snapshot: string) => Promise<CanvasRestoreResult> | CanvasRestoreResult;
 }
 
 /**

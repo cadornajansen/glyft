@@ -64,6 +64,7 @@ interface EditorUIState {
   /** Non-null when a project's canvasData failed to parse on load. */
   canvasLoadError: string | null;
   canvasLoadWarnings: CanvasDocumentWarning[];
+  historyError: string | null;
 
   setCurrentProjectId: (id: string | null) => void;
   setCurrentProject: (project: Project | null) => void;
@@ -83,6 +84,7 @@ interface EditorUIState {
   notifyAutosaved: (ts: number) => void;
   setCanvasLoadError: (msg: string | null) => void;
   setCanvasLoadWarnings: (warnings: CanvasDocumentWarning[]) => void;
+  setHistoryError: (message: string | null) => void;
   resetEditorSession: () => void;
 }
 
@@ -106,6 +108,7 @@ export const useEditorStore = create<EditorUIState>((set) => ({
   lastAutosaveAt: 0,
   canvasLoadError: null,
   canvasLoadWarnings: [],
+  historyError: null,
 
   setCurrentProjectId: (id) => set({ currentProjectId: id }),
   setCurrentProject: (project) => set({ currentProject: project }),
@@ -125,6 +128,7 @@ export const useEditorStore = create<EditorUIState>((set) => ({
   notifyAutosaved: (ts) => set({ lastAutosaveAt: ts }),
   setCanvasLoadError: (msg) => set({ canvasLoadError: msg }),
   setCanvasLoadWarnings: (warnings) => set({ canvasLoadWarnings: warnings }),
+  setHistoryError: (message) => set({ historyError: message }),
   resetEditorSession: () =>
     set({
       selectedObjectCount: 0,
@@ -135,5 +139,6 @@ export const useEditorStore = create<EditorUIState>((set) => ({
       canRedo: false,
       isPanning: false,
       canvasLoadWarnings: [],
+      historyError: null,
     }),
 }));
