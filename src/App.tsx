@@ -4,7 +4,7 @@ import { Toolbar } from './components/Toolbar';
 import { PropertiesPanel } from './components/PropertiesPanel';
 import { LayersPanel } from './components/LayersPanel';
 import { StatusBar } from './components/StatusBar';
-import { AppErrorBoundary } from "./components/AppErrorBoundary";
+import { AppErrorBoundary } from "./app/AppErrorBoundary";
 import { DocumentRecoveryDialog } from "./components/DocumentRecoveryDialog";
 import { CanvasController } from "./canvas/CanvasController";
 import { useEditorStore, type ActiveProperties } from "./stores/editorStore";

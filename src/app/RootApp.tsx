@@ -1,6 +1,6 @@
 ﻿import React from "react";
-import LandingPage from "./pages/LandingPage";
-import EditorPage from "./pages/EditorPage";
+import LandingPage from "../pages/LandingPage";
+import EditorPage from "../pages/EditorPage";
 import { resolveAppRoute } from "./routing";
 
 export default function RootApp() {
