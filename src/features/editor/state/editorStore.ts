@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import { type Project, type ToolType } from "../types";
-import { type CanvasDocumentWarning } from "../features/editor/canvas/CanvasDocumentValidator";
+import { type Project, type ToolType } from "../../../types";
+import { type CanvasDocumentWarning } from "../canvas/CanvasDocumentValidator";
 
 export interface ActiveProperties {
   id?: string;
