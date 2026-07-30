@@ -82,11 +82,19 @@ export class CanvasViewportController {
   }
 
   public zoomIn(step = 0.1): number {
-    return this.setZoom(this.canvas.getZoom() + step);
+    const currentZoom = this.canvas.getZoom();
+    const nextZoom = currentZoom < 1
+      ? 1
+      : (Math.round(currentZoom / step) + 1) * step;
+    return this.setZoom(nextZoom);
   }
 
   public zoomOut(step = 0.1): number {
-    return this.setZoom(this.canvas.getZoom() - step);
+    const currentZoom = this.canvas.getZoom();
+    const nextZoom = currentZoom > 1
+      ? (Math.round(currentZoom / step) - 1) * step
+      : Math.floor((currentZoom - Number.EPSILON) / step) * step;
+    return this.setZoom(nextZoom);
   }
 
   public zoomTo100(): number {

@@ -56,6 +56,7 @@ interface EditorUIState {
   canUndo: boolean;
   canRedo: boolean;
   isLeftSidebarOpen: boolean;
+  isLeftSidebarTransitioning: boolean;
   activeTab: "projects" | "assets" | "export";
   isRightSidebarOpen: boolean;
   isPanning: boolean;
@@ -78,6 +79,7 @@ interface EditorUIState {
   setLayers: (layers: EditorLayer[]) => void;
   setHistoryState: (canUndo: boolean, canRedo: boolean) => void;
   setLeftSidebarOpen: (open: boolean) => void;
+  setLeftSidebarTransitioning: (transitioning: boolean) => void;
   setActiveTab: (tab: "projects" | "assets" | "export") => void;
   setRightSidebarOpen: (open: boolean) => void;
   setIsPanning: (panning: boolean) => void;
@@ -102,6 +104,7 @@ export const useEditorStore = create<EditorUIState>((set) => ({
   canUndo: false,
   canRedo: false,
   isLeftSidebarOpen: true,
+  isLeftSidebarTransitioning: false,
   activeTab: "projects",
   isRightSidebarOpen: true,
   isPanning: false,
@@ -122,6 +125,7 @@ export const useEditorStore = create<EditorUIState>((set) => ({
   setLayers: (layers) => set({ layers }),
   setHistoryState: (canUndo, canRedo) => set({ canUndo, canRedo }),
   setLeftSidebarOpen: (open) => set({ isLeftSidebarOpen: open }),
+  setLeftSidebarTransitioning: (transitioning) => set({ isLeftSidebarTransitioning: transitioning }),
   setActiveTab: (tab) => set({ activeTab: tab, isLeftSidebarOpen: true }),
   setRightSidebarOpen: (open) => set({ isRightSidebarOpen: open }),
   setIsPanning: (panning) => set({ isPanning: panning }),
