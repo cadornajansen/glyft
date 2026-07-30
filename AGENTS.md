@@ -8,6 +8,7 @@ Use this file as the first source of context before modifying this repository. K
 - Active development branch: `feature/editor-polish`
 - Main stack: React, Vite, TypeScript, Fabric.js, Zustand, Dexie, Tailwind CSS
 - Product: local-first browser graphics editor
+- Package manager: npm (`package-lock.json` is authoritative)
 
 ## Required workflow
 
@@ -115,3 +116,4 @@ Use this file as the first source of context before modifying this repository. K
 - Fixed three critical data-integrity issues (Artboard dimension persistence, Sidebar project rename overwriting newer canvas data, and Sidebar duplicate copying stale project data) by introducing `src/db/updateProjectMetadata.ts` containing targeted transactional helpers.
 - Extended the Vitest suite in `src/db/saveProjectCanvasState.test.ts` to include 7 new regression tests verifying metadata preservation, concurrency, and independent duplicate states.
 - Canvas document loads now reject invalid document envelopes, skip malformed individual objects with structured warnings, and offer a raw-project recovery download for fatal corruption.
+- npm is the sole supported package manager; starter AI/server dependencies and alternate lockfiles are removed.
