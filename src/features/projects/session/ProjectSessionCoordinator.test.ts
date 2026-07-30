@@ -5,7 +5,7 @@ import type {
   ProjectSessionControllerCallbacks,
   ProjectSessionStore,
 } from "./projectSessionTypes";
-import type { Project } from "../../../types";
+import type { Project } from "../types";
 
 const documentData = JSON.stringify({ templateVersion: 1, objects: [] });
 

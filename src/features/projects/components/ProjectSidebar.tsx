@@ -1,5 +1,5 @@
 import { FileUp, Folder, Layout, Monitor, Plus, Smartphone, BookOpen, Image as ImageIcon, type LucideIcon } from "lucide-react";
-import type { Project } from "../../../types";
+import type { Project } from "../types";
 import { ProjectList } from "./ProjectList";
 
 interface Preset { name: string; width: number; height: number; category: string; icon: LucideIcon }

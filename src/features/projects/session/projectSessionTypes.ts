@@ -1,6 +1,6 @@
 import type { CanvasDocumentWarning } from "../../editor/canvas/CanvasDocumentValidator";
 import type { CanvasController } from "../../editor/canvas/CanvasController";
-import type { Project } from "../../../types";
+import type { Project } from "../types";
 
 export type SessionActionResult =
   | { status: "success" }

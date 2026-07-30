@@ -1,4 +1,4 @@
-import { type Project } from "../../../types";
+import type { Project } from "../types";
 
 export const GLYFT_PROJECT_RECOVERY_FORMAT = "glyft-project-recovery";
 export const GLYFT_PROJECT_RECOVERY_VERSION = 1;

@@ -9,7 +9,7 @@ import {
   Rect,
   type TOptions,
 } from "fabric";
-import type { CanvasObjectData } from "../../../types";
+import type { CanvasObjectData } from "./documentContract";
 
 export type ImageElementLoader = (source: string) => Promise<HTMLImageElement>;
 

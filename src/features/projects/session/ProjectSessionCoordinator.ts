@@ -4,7 +4,7 @@ import type {
   ProjectSessionCoordinatorOptions,
   SessionActionResult,
 } from "./projectSessionTypes";
-import type { Project } from "../../../types";
+import type { Project } from "../types";
 
 const AUTOSAVE_DELAY_MS = 1200;
 

@@ -14,7 +14,8 @@ import {
 import { ExportCanvasService } from "../export/ExportCanvasService";
 import { CanvasServices } from "./CanvasServices";
 import { useEditorStore, type ActiveProperties } from "../state/editorStore";
-import { type CanvasObjectData, type Project } from "../../../types";
+import type { CanvasObjectData } from "./documentContract";
+import type { Project } from "../../projects/types";
 import { type CanvasDocumentWarning } from "./CanvasDocumentValidator";
 import { type CanvasRestoreResult } from "./CanvasHistoryManager";
 

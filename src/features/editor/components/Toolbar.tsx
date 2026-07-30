@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useEditorStore } from "../state/editorStore";
 import { ExportDropdown, type ExportFormat } from "./ExportDropdown";
-import type { Project } from "../../../types";
+import type { Project } from "../../projects/types";
 
 interface ToolbarProps {
   onAddRectangle: () => void;

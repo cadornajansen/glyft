@@ -2,8 +2,8 @@ import {
   CANVAS_DOCUMENT_VERSION,
   type CanvasDocument,
   type CanvasObjectData,
-  type Project,
-} from "../../../types";
+} from "../../editor/canvas/documentContract";
+import type { Project } from "../../projects/types";
 import { CanvasDocumentSerializer } from "../../editor/canvas/CanvasDocumentSerializer";
 import { type CanvasDocumentWarning } from "../../editor/canvas/CanvasDocumentValidator";
 

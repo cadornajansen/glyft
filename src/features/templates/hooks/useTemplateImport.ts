@@ -4,7 +4,7 @@ import {
   importPortableTemplatePackage,
   type PortableTemplatePackage,
 } from "../portability/portableTemplate";
-import type { Project } from "../../../types";
+import type { Project } from "../../projects/types";
 import type { CanvasDocumentWarning } from "../../editor/canvas/CanvasDocumentValidator";
 
 interface UseTemplateImportOptions {
