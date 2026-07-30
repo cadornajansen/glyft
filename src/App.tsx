@@ -410,14 +410,12 @@ export default function App() {
 
       <div className="relative flex flex-1 w-full overflow-hidden">
         {/* Left Side: Projects, Starter preset options, File Drag Import */}
-        <div className="relative h-full w-80 shrink-0">
-          <Sidebar
-            onLoadProject={handleLoadProject}
-            onDeleteProject={handleDeleteProject}
-            onAddImage={handleAddImage}
-            onAddSVG={handleAddSVG}
-          />
-        </div>
+        <Sidebar
+          onLoadProject={handleLoadProject}
+          onDeleteProject={handleDeleteProject}
+          onAddImage={handleAddImage}
+          onAddSVG={handleAddSVG}
+        />
 
         {/* Center Canvas Viewport */}
         <div

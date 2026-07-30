@@ -8,6 +8,7 @@ export interface DocumentPoint {
 export interface CanvasViewportControllerOptions {
   canvas: FabricCanvas;
   getDocumentSize: () => { width: number; height: number };
+  leftInset?: number;
   onZoomChange?: (zoom: number) => void;
 }
 
@@ -20,15 +21,18 @@ export interface CanvasViewportControllerOptions {
 export class CanvasViewportController {
   private readonly canvas: FabricCanvas;
   private readonly getDocumentSize: () => { width: number; height: number };
+  private readonly leftInset: number;
   private readonly onZoomChange?: (zoom: number) => void;
 
   public constructor({
     canvas,
     getDocumentSize,
+    leftInset = 0,
     onZoomChange,
   }: CanvasViewportControllerOptions) {
     this.canvas = canvas;
     this.getDocumentSize = getDocumentSize;
+    this.leftInset = leftInset;
     this.onZoomChange = onZoomChange;
   }
 
@@ -42,14 +46,15 @@ export class CanvasViewportController {
       return this.canvas.getZoom();
     }
 
-    const availableWidth = Math.max(1, canvasWidth - padding * 2);
+    const availableViewportWidth = Math.max(1, canvasWidth - this.leftInset);
+    const availableWidth = Math.max(1, availableViewportWidth - padding * 2);
     const availableHeight = Math.max(1, canvasHeight - padding * 2);
     const zoom = Math.min(
       availableWidth / documentWidth,
       availableHeight / documentHeight,
     );
 
-    const translateX = (canvasWidth - documentWidth * zoom) / 2;
+    const translateX = this.leftInset + (availableViewportWidth - documentWidth * zoom) / 2;
     const translateY = (canvasHeight - documentHeight * zoom) / 2;
     const viewportTransform = [
       zoom,
@@ -70,7 +75,7 @@ export class CanvasViewportController {
   public setZoom(zoomValue: number): number {
     const zoom = this.clampZoom(zoomValue);
     const center = new Point(
-      this.canvas.getWidth() / 2,
+      this.leftInset + (this.canvas.getWidth() - this.leftInset) / 2,
       this.canvas.getHeight() / 2,
     );
 
