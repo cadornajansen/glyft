@@ -398,6 +398,7 @@ export function Sidebar({
                     <div
                       key={project.id}
                       id={`project-card-${project.id}`}
+                      data-deleting={deletingId === project.id ? "true" : undefined}
                       onClick={() => {
                         if (deletingId !== project.id) void openProject(project);
                       }}
@@ -472,7 +473,7 @@ export function Sidebar({
                               </span>
                             )}
 
-                            <div className="absolute right-2 top-2.5 flex items-center gap-1 rounded border border-white/5 bg-[#0a0a0a]/95 py-0.5 pl-2 opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+                            <div className="project-card-actions absolute right-2 top-2.5 flex items-center gap-1 rounded border border-white/5 bg-[#0a0a0a]/95 py-0.5 pl-2 opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
                               <button
                                 id={`btn-dup-${project.id}`}
                                 type="button"

@@ -152,7 +152,7 @@
   color: #57575d !important;
 }
 
-#left-sidebar [id^="project-card-"] > div:first-child > div {
+#left-sidebar [id^="project-card-"] .project-card-actions {
   top: 4px !important;
   right: 4px !important;
   gap: 0 !important;
@@ -163,7 +163,7 @@
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3) !important;
 }
 
-#left-sidebar [id^="project-card-"] > div:first-child > div button {
+#left-sidebar [id^="project-card-"] .project-card-actions button {
   width: 24px;
   height: 24px;
   padding: 0 !important;
@@ -188,19 +188,75 @@
   border-radius: 5px !important;
 }
 
-#left-sidebar [id^="project-card-"] > div:first-child:only-child,
-#left-sidebar [id^="project-card-"] > div:first-child:last-child {
+#left-sidebar [id^="project-card-"]:not([data-deleting="true"]) > div:first-child:only-child,
+#left-sidebar [id^="project-card-"]:not([data-deleting="true"]) > div:first-child:last-child {
   grid-column: 1 / -1;
   grid-row: 1 / -1;
 }
 
-#left-sidebar [id^="project-card-"] > div:first-child:last-child > div {
+#left-sidebar [id^="project-card-"]:not([data-deleting="true"]) > div:first-child:last-child > .project-card-actions {
   position: static !important;
   opacity: 1 !important;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
   padding: 0 !important;
+}
+
+/* Deleting project state styling */
+#left-sidebar [id^="project-card-"][data-deleting="true"] {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: auto !important;
+  padding: 10px 12px !important;
+  background: #1c1416 !important;
+  border-color: #5c2429 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+#left-sidebar [id^="project-card-"][data-deleting="true"]::before {
+  display: none !important;
+}
+
+#left-sidebar [id^="confirm-del-"] {
+  width: auto !important;
+  height: 26px !important;
+  padding: 0 12px !important;
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  border: 0 !important;
+  border-radius: 5px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}
+
+#left-sidebar [id^="confirm-del-"]:hover {
+  background: #ef4444 !important;
+}
+
+#left-sidebar [id^="cancel-del-"] {
+  width: auto !important;
+  height: 26px !important;
+  padding: 0 12px !important;
+  background: #27272a !important;
+  color: #d4d4d8 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  border: 1px solid #3f3f46 !important;
+  border-radius: 5px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}
+
+#left-sidebar [id^="cancel-del-"]:hover {
+  background: #3f3f46 !important;
+  color: #ffffff !important;
 }
 
 #left-sidebar .space-y-4 {
