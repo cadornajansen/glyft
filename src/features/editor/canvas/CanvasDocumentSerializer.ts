@@ -2,7 +2,7 @@ import {
   CANVAS_DOCUMENT_VERSION,
   type CanvasDocument,
   type CanvasObjectData,
-} from "../../../types";
+} from "./documentContract";
 import {
   CanvasDocumentValidator,
   type CanvasDocumentWarning,

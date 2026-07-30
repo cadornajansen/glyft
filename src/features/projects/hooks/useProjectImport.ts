@@ -1,7 +1,7 @@
 import { useCallback, useRef } from "react";
 import { getProjectById, saveProject } from "../persistence/projectDb";
 import { useEditorStore } from "../../editor/state/editorStore";
-import type { Project } from "../../../types";
+import type { Project } from "../types";
 import type { SessionActionResult } from "../session/projectSessionTypes";
 
 interface UseProjectImportOptions {

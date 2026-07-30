@@ -14,7 +14,7 @@ import {
   downloadProjectAsTemplate,
 } from "../../templates/portability/portableTemplate";
 import { useTemplateImport } from "../../templates/hooks/useTemplateImport";
-import type { Project } from "../../../types";
+import type { Project } from "../../projects/types";
 
 export type ExportFormat = "png" | "jpeg" | "webp" | "svg";
 type ExportOperation = ExportFormat | "template";

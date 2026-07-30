@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from "react";
 import { Copy, Trash2 } from "lucide-react";
-import type { Project } from "../../../types";
+import type { Project } from "../types";
 
 interface ProjectListItemProps {
   project: Project;

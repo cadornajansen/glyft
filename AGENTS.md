@@ -55,7 +55,7 @@ Use this file as the first source of context before modifying this repository. K
 - `src/features/templates/`
   - Portable `.glyft` serialization and ready-made template catalog
 - `src/components/Sidebar.tsx`
-  - Deferred mixed project/template UI; split only during responsibility cleanup
+  - Sidebar shell composing project and template feature modules
 - `src/canvas/install*.ts` and `src/canvas/layerSelectionBridge.ts`
   - Deferred runtime compatibility patches; replace gradually rather than treating as permanent architecture
 

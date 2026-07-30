@@ -5,7 +5,7 @@ import {
   getAllProjects,
 } from "../persistence/projectDb";
 import { duplicateLatestProject, renameProject } from "../persistence/updateProjectMetadata";
-import type { Project } from "../../../types";
+import type { Project } from "../types";
 import type { SessionActionResult } from "../session/projectSessionTypes";
 
 interface UseProjectActionsOptions {

@@ -1,5 +1,5 @@
 import { FileText } from "lucide-react";
-import type { Project } from "../../../types";
+import type { Project } from "../types";
 import { ProjectListItem } from "./ProjectListItem";
 
 interface ProjectListProps {

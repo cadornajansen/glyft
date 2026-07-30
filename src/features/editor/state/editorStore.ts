@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import { type Project, type ToolType } from "../../../types";
+import type { Project } from "../../projects/types";
+import type { ToolType } from "./types";
 import { type CanvasDocumentWarning } from "../canvas/CanvasDocumentValidator";
 
 export interface ActiveProperties {
