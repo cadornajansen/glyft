@@ -370,13 +370,12 @@ export function PropertiesPanel({
                     <InlineField
                       id="prop-corner-radius"
                       label="⌜"
-                      value={activeProperties.rx ?? 0}
+                      value={activeProperties.cornerRadius ?? activeProperties.rx ?? 0}
                       min={0}
                       onChange={(value) => {
                         const radius = Math.max(0, Number(value));
 
-                        onSetProperty("rx", radius);
-                        onSetProperty("ry", radius);
+                        onSetProperty("cornerRadius", radius);
                       }}
                     />
                   </div>

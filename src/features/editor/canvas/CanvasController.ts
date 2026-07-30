@@ -13,6 +13,13 @@ import {
 } from "fabric";
 import { ExportCanvasService } from "../export/ExportCanvasService";
 import { CanvasServices } from "./CanvasServices";
+import {
+  bakeRectangleScale,
+  counterScaleRectangleRadius,
+  isCanvasRectangle,
+  isEditableRectangle,
+  normalizeRectangleRadius,
+} from "./RectangleGeometry";
 import { useEditorStore, type ActiveProperties } from "../state/editorStore";
 import type { CanvasObjectData } from "./documentContract";
 import type { Project } from "../../projects/types";
@@ -308,8 +315,13 @@ export class CanvasController {
       this.canvas?.requestRenderAll();
     });
 
-    this.canvas.on("object:scaling", () => {
+    this.canvas.on("object:scaling", (event) => {
+      if (isEditableRectangle(event.target)) {
+        counterScaleRectangleRadius(event.target);
+        event.target.setCoords();
+      }
       this.updateZundandUI();
+      this.canvas?.requestRenderAll();
     });
 
     this.canvas.on("object:rotating", () => {
@@ -317,7 +329,10 @@ export class CanvasController {
     });
 
     // Save only after the transform is finished
-    this.canvas.on("object:modified", () => {
+    this.canvas.on("object:modified", (event) => {
+      if (isEditableRectangle(event.target)) {
+        bakeRectangleScale(event.target);
+      }
       this.services?.snapping.reset();
 
       this.updateZundandUI();
@@ -599,9 +614,20 @@ export class CanvasController {
     const objects = this.canvas
       .getObjects()
       .filter((object) => !(object as any).isArtboard)
-      .map((object) =>
-        object.toObject(["id", "name", "rx", "ry", "shadow"]),
-      ) as CanvasObjectData[];
+      .map((object) => {
+        if (isCanvasRectangle(object)) {
+          bakeRectangleScale(object);
+        }
+        return object.toObject([
+          "id",
+          "name",
+          "rx",
+          "ry",
+          "cornerRadius",
+          "strokeUniform",
+          "shadow",
+        ]);
+      }) as CanvasObjectData[];
 
     return this.services.documents.serialize({
       background:
@@ -691,8 +717,11 @@ export class CanvasController {
       strokeWidth: 0,
       rx: 8,
       ry: 8,
+      strokeUniform: true,
       opacity: 1,
     });
+
+    (rect as any).cornerRadius = 8;
 
     (rect as any).id = crypto.randomUUID();
     (rect as any).name = "Rectangle";
@@ -1040,6 +1069,10 @@ export class CanvasController {
           shadowOptions.offsetY = parseFloat(value) || 0;
 
         obj.set({ shadow: new Shadow(shadowOptions) });
+      } else if (obj.type === "rect" && (key === "cornerRadius" || key === "rx" || key === "ry")) {
+        const cornerRadius = Math.max(0, parseFloat(value) || 0);
+        (obj as any).cornerRadius = cornerRadius;
+        normalizeRectangleRadius(obj as any);
       } else if (key === "width") {
         const val = parseFloat(value) || 0;
         if (obj.type === "circle") {
@@ -1047,6 +1080,7 @@ export class CanvasController {
           obj.set({ radius, width: val, height: val, scaleX: 1, scaleY: 1 });
         } else {
           obj.set({ width: val, scaleX: 1 });
+          if (isEditableRectangle(obj)) normalizeRectangleRadius(obj);
         }
       } else if (key === "height") {
         const val = parseFloat(value) || 0;
@@ -1055,6 +1089,7 @@ export class CanvasController {
           obj.set({ radius, width: val, height: val, scaleX: 1, scaleY: 1 });
         } else {
           obj.set({ height: val, scaleY: 1 });
+          if (isEditableRectangle(obj)) normalizeRectangleRadius(obj);
         }
       } else {
         // Standard property
