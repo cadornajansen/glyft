@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { createNewProject, getAllProjects, saveProject } from "../db/projectDb";
-import { useEditorStore } from "../stores/editorStore";
+import { useEditorStore } from "../features/editor/state/editorStore";
 import { READY_MADE_TEMPLATES } from "../templates/catalog";
 import {
   importPortableTemplateFile,

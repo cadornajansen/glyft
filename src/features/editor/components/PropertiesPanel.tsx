@@ -20,7 +20,7 @@ import {
 import {
   useEditorStore,
   type ActiveProperties,
-} from "../stores/editorStore";
+} from "../state/editorStore";
 
 import { ColorRow } from "./properties/ColorRow";
 import { IconButton } from "./properties/IconButton";

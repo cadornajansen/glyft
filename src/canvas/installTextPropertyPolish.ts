@@ -1,5 +1,5 @@
-import type { ActiveProperties } from "../stores/editorStore";
-import { useEditorStore } from "../stores/editorStore";
+import type { ActiveProperties } from "../features/editor/state/editorStore";
+import { useEditorStore } from "../features/editor/state/editorStore";
 import { CanvasController } from "../features/editor/canvas/CanvasController";
 
 const INSTALLED_FLAG = "__glyftTextPropertyPolishInstalled";

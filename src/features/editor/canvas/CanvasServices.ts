@@ -1,5 +1,5 @@
 import type { Canvas as FabricCanvas, Rect } from "fabric";
-import { useEditorStore } from "../../../stores/editorStore";
+import { useEditorStore } from "../state/editorStore";
 import { CanvasDocumentSerializer } from "./CanvasDocumentSerializer";
 import { CanvasHistoryManager, type CanvasRestoreResult } from "./CanvasHistoryManager";
 import { CanvasImageService } from "./CanvasImageService";

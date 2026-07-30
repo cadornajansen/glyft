@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Sidebar } from './components/Sidebar';
-import { Toolbar } from './components/Toolbar';
-import { PropertiesPanel } from './components/PropertiesPanel';
-import { LayersPanel } from './components/LayersPanel';
-import { StatusBar } from './components/StatusBar';
+import { Toolbar } from './features/editor/components/Toolbar';
+import { PropertiesPanel } from './features/editor/components/PropertiesPanel';
+import { LayersPanel } from './features/editor/components/LayersPanel';
+import { StatusBar } from './features/editor/components/StatusBar';
 import { AppErrorBoundary } from "./app/AppErrorBoundary";
 import { DocumentRecoveryDialog } from "./components/DocumentRecoveryDialog";
 import { CanvasController } from "./features/editor/canvas/CanvasController";
-import { useEditorStore, type ActiveProperties } from "./stores/editorStore";
+import { useEditorStore, type ActiveProperties } from "./features/editor/state/editorStore";
 import { getAllProjects, saveProject, deleteProject, db } from "./db/projectDb";
 import { saveProjectCanvasState } from "./db/saveProjectCanvasState";
 import { updateProjectDimensions } from "./db/updateProjectMetadata";

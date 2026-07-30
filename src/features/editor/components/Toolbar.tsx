@@ -13,7 +13,7 @@ import {
   Type,
   Undo2,
 } from "lucide-react";
-import { useEditorStore } from "../stores/editorStore";
+import { useEditorStore } from "../state/editorStore";
 import { ExportDropdown, type ExportFormat } from "./ExportDropdown";
 
 interface ToolbarProps {

@@ -9,11 +9,11 @@ import {
   FileUp,
   LoaderCircle,
 } from "lucide-react";
-import { useEditorStore } from "../stores/editorStore";
+import { useEditorStore } from "../state/editorStore";
 import {
   downloadProjectAsTemplate,
   importPortableTemplateFile,
-} from "../templates/portableTemplate";
+} from "../../../templates/portableTemplate";
 
 export type ExportFormat = "png" | "jpeg" | "webp" | "svg";
 type ExportOperation = ExportFormat | "template";

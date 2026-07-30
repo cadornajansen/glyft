@@ -16,11 +16,11 @@ import {
   Type,
   Unlock,
 } from "lucide-react";
-import { useEditorStore, type EditorLayer } from "../stores/editorStore";
+import { useEditorStore, type EditorLayer } from "../state/editorStore";
 import {
   encodeLayerSelection,
   installLayerSelectionBridge,
-} from "../canvas/layerSelectionBridge";
+} from "../../../canvas/layerSelectionBridge";
 
 installLayerSelectionBridge();
 

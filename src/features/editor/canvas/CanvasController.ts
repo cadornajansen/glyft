@@ -13,7 +13,7 @@ import {
 } from "fabric";
 import { ExportCanvasService } from "../export/ExportCanvasService";
 import { CanvasServices } from "./CanvasServices";
-import { useEditorStore, type ActiveProperties } from "../../../stores/editorStore";
+import { useEditorStore, type ActiveProperties } from "../state/editorStore";
 import { type CanvasObjectData, type Project } from "../../../types";
 import { type CanvasDocumentWarning } from "./CanvasDocumentValidator";
 import { type CanvasRestoreResult } from "./CanvasHistoryManager";
