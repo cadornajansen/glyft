@@ -6,7 +6,7 @@ import { LayersPanel } from './components/LayersPanel';
 import { StatusBar } from './components/StatusBar';
 import { AppErrorBoundary } from "./app/AppErrorBoundary";
 import { DocumentRecoveryDialog } from "./components/DocumentRecoveryDialog";
-import { CanvasController } from "./canvas/CanvasController";
+import { CanvasController } from "./features/editor/canvas/CanvasController";
 import { useEditorStore, type ActiveProperties } from "./stores/editorStore";
 import { getAllProjects, saveProject, deleteProject, db } from "./db/projectDb";
 import { saveProjectCanvasState } from "./db/saveProjectCanvasState";

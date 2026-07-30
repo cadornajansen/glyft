@@ -5,8 +5,8 @@ import {
   type CanvasObjectData,
   type Project,
 } from "../types";
-import { CanvasDocumentSerializer } from "../canvas/CanvasDocumentSerializer";
-import { type CanvasDocumentWarning } from "../canvas/CanvasDocumentValidator";
+import { CanvasDocumentSerializer } from "../features/editor/canvas/CanvasDocumentSerializer";
+import { type CanvasDocumentWarning } from "../features/editor/canvas/CanvasDocumentValidator";
 
 export const GLYFT_TEMPLATE_FORMAT = "glyft-template";
 export const GLYFT_TEMPLATE_VERSION = 1;

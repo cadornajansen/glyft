@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CANVAS_DOCUMENT_VERSION } from "../types";
+import { CANVAS_DOCUMENT_VERSION } from "../../../types";
 import { CanvasDocumentSerializer } from "./CanvasDocumentSerializer";
 
 describe("CanvasDocumentSerializer", () => {

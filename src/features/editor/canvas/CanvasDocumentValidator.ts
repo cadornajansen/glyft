@@ -1,4 +1,4 @@
-import { type CanvasDocument, type CanvasObjectData } from "../types";
+import { type CanvasDocument, type CanvasObjectData } from "../../../types";
 
 export type CanvasDocumentWarningCode =
   | "invalid-object"

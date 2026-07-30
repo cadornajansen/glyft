@@ -1,5 +1,5 @@
 import { IText, Rect, Shadow, type FabricObject } from "fabric";
-import type { ActiveProperties } from "../stores/editorStore";
+import type { ActiveProperties } from "../../../stores/editorStore";
 
 export interface CanvasSelectionSnapshot {
   selectedObjectCount: number;

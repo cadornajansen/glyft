@@ -1,5 +1,5 @@
 import type { FabricObject } from "fabric";
-import { CanvasController } from "./CanvasController";
+import { CanvasController } from "../features/editor/canvas/CanvasController";
 
 const INSTALLED_FLAG = "__glyftElementContextMenuInstalled";
 const MENU_ID = "glyft-element-context-menu";

@@ -11,10 +11,10 @@ import {
   Path,
   type TMat2D,
 } from "fabric";
-import { ExportCanvasService } from "./ExportCanvasService";
+import { ExportCanvasService } from "../export/ExportCanvasService";
 import { CanvasServices } from "./CanvasServices";
-import { useEditorStore, type ActiveProperties } from "../stores/editorStore";
-import { type CanvasObjectData, type Project } from "../types";
+import { useEditorStore, type ActiveProperties } from "../../../stores/editorStore";
+import { type CanvasObjectData, type Project } from "../../../types";
 import { type CanvasDocumentWarning } from "./CanvasDocumentValidator";
 import { type CanvasRestoreResult } from "./CanvasHistoryManager";
 

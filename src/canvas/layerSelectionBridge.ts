@@ -3,7 +3,7 @@ import {
   Group,
   type FabricObject,
 } from "fabric";
-import { CanvasController } from "./CanvasController";
+import { CanvasController } from "../features/editor/canvas/CanvasController";
 import { useEditorStore } from "../stores/editorStore";
 
 const MULTI_SELECTION_PREFIX = "__glyft_layer_selection__:";
