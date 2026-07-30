@@ -40,6 +40,7 @@ const NUMERIC_OBJECT_FIELDS = [
   "x2",
   "y2",
   "radius",
+  "cornerRadius",
   "rx",
   "ry",
   "scaleX",

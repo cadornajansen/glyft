@@ -12,6 +12,7 @@ export interface ActiveProperties {
   opacity?: number;
   rx?: number;
   ry?: number;
+  cornerRadius?: number;
   shadowColor?: string;
   shadowBlur?: number;
   shadowOffsetX?: number;

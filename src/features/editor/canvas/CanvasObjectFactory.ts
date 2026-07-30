@@ -10,6 +10,7 @@ import {
   type TOptions,
 } from "fabric";
 import type { CanvasObjectData } from "./documentContract";
+import { bakeRectangleScale } from "./RectangleGeometry";
 
 export type ImageElementLoader = (source: string) => Promise<HTMLImageElement>;
 
@@ -94,6 +95,9 @@ export class CanvasObjectFactory {
     }
 
     this.applyMetadata(object, objectData);
+    if (object.type === "rect" && !(object as any).isArtboard) {
+      bakeRectangleScale(object as any);
+    }
     return object;
   }
 
