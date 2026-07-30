@@ -24,9 +24,8 @@ function showWarnings(warnings: CanvasDocumentWarning[]) {
 }
 
 export function Sidebar({ onLoadProject, onDeleteProject, onAddImage, onAddSVG }: SidebarProps) {
-  const { currentProjectId, activeTab, setActiveTab, isLeftSidebarOpen, setLeftSidebarOpen, setLeftSidebarTransitioning, lastAutosaveAt, setCurrentProject } = useEditorStore();
+  const { currentProjectId, activeTab, setActiveTab, isLeftSidebarOpen, setLeftSidebarOpen, lastAutosaveAt, setCurrentProject } = useEditorStore();
   const toggleSidebar = (open: boolean) => {
-    setLeftSidebarTransitioning(true);
     setLeftSidebarOpen(open);
   };
   const templateInputRef = useRef<HTMLInputElement>(null);
@@ -48,8 +47,7 @@ export function Sidebar({ onLoadProject, onDeleteProject, onAddImage, onAddSVG }
     initial={false}
     animate={{ width: isLeftSidebarOpen ? 320 : 36 }}
     transition={{ type: "spring", stiffness: 340, damping: 32, mass: 0.75 }}
-    onAnimationComplete={() => setLeftSidebarTransitioning(false)}
-    className="relative z-30 flex h-full shrink-0 flex-col overflow-hidden border-r border-[#222] bg-[#0a0a0a]"
+    className="absolute left-0 top-0 z-30 flex h-full flex-col overflow-hidden border-r border-[#222] bg-[#0a0a0a] shadow-[18px_0_36px_rgba(0,0,0,0.18)]"
   >
     {!isLeftSidebarOpen && <button
       id="sidebar-trigger-open"

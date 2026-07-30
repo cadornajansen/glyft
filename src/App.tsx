@@ -25,7 +25,6 @@ export default function App() {
   const {
     currentProject,
     showGrid,
-    isLeftSidebarTransitioning,
     isRightSidebarOpen,
     setRightSidebarOpen,
     selectedObjectCount,
@@ -66,7 +65,8 @@ export default function App() {
   } | null>(null);
   const isResizingRef = useRef(false);
 
-  // 3. Responsive Resize Support
+  // 3. Responsive Resize Support. The left sidebar overlays this container, so
+  // opening or closing it never changes the canvas viewport dimensions.
   useEffect(() => {
     const container = document.getElementById("canvas-container");
     if (!container) return;
@@ -74,7 +74,7 @@ export default function App() {
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const { width, height } = entry.contentRect;
-        if (canvasControllerRef.current && !isLeftSidebarTransitioning) {
+        if (canvasControllerRef.current) {
           canvasControllerRef.current.resize(width, height);
         }
       }
@@ -84,15 +84,7 @@ export default function App() {
     return () => {
       observer.disconnect();
     };
-  }, [isLeftSidebarTransitioning]);
-
-  useEffect(() => {
-    if (isLeftSidebarTransitioning) return;
-    const container = document.getElementById("canvas-container");
-    if (container && canvasControllerRef.current) {
-      canvasControllerRef.current.resize(container.clientWidth, container.clientHeight);
-    }
-  }, [isLeftSidebarTransitioning]);
+  }, []);
 
   // 4. Grid visibility sync
   useEffect(() => {
@@ -416,7 +408,7 @@ export default function App() {
         onAddImage={handleAddImage}
       />
 
-      <div className="flex flex-1 w-full overflow-hidden">
+      <div className="relative flex flex-1 w-full overflow-hidden">
         {/* Left Side: Projects, Starter preset options, File Drag Import */}
         <Sidebar
           onLoadProject={handleLoadProject}
