@@ -95,6 +95,15 @@ function showTemplateError(error: unknown) {
   );
 }
 
+function showTemplateWarnings(warningCount: number) {
+  if (warningCount === 0) return;
+  window.alert(
+    warningCount === 1
+      ? "Template imported with one damaged element skipped."
+      : `Template imported with ${warningCount} damaged elements skipped.`,
+  );
+}
+
 export function Sidebar({
   onLoadProject,
   onDeleteProject,
@@ -197,7 +206,9 @@ export function Sidebar({
 
     setIsImportingTemplate(true);
     try {
-      await openProject(await importPortableTemplateFile(file));
+      const imported = await importPortableTemplateFile(file);
+      showTemplateWarnings(imported.warnings.length);
+      await openProject(imported.project);
     } catch (error) {
       showTemplateError(error);
     } finally {
@@ -211,7 +222,9 @@ export function Sidebar({
     if (loadingTemplateId) return;
     setLoadingTemplateId(template.id);
     try {
-      await openProject(await importPortableTemplatePackage(template.package));
+      const imported = await importPortableTemplatePackage(template.package);
+      showTemplateWarnings(imported.warnings.length);
+      await openProject(imported.project);
     } catch (error) {
       showTemplateError(error);
     } finally {

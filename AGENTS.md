@@ -67,6 +67,7 @@ Use this file as the first source of context before modifying this repository. K
 
 - Recursive grouped layers and nested selection support
 - Recursive group deserialization
+- Versioned canvas document validation with recoverable object-level warnings
 - Compact Fabric selection controls
 - Element context menu
 - High-quality 2x raster export with safe pixel limits
@@ -113,3 +114,4 @@ Use this file as the first source of context before modifying this repository. K
 - Remaining testing gaps (Issue #11): broader coverage for serializer, history, export, and browser-based end-to-end regression tests.
 - Fixed three critical data-integrity issues (Artboard dimension persistence, Sidebar project rename overwriting newer canvas data, and Sidebar duplicate copying stale project data) by introducing `src/db/updateProjectMetadata.ts` containing targeted transactional helpers.
 - Extended the Vitest suite in `src/db/saveProjectCanvasState.test.ts` to include 7 new regression tests verifying metadata preservation, concurrency, and independent duplicate states.
+- Canvas document loads now reject invalid document envelopes, skip malformed individual objects with structured warnings, and offer a raw-project recovery download for fatal corruption.

@@ -11,6 +11,7 @@ import { useEditorStore, type ActiveProperties } from "./stores/editorStore";
 import { getAllProjects, saveProject, deleteProject, db } from "./db/projectDb";
 import { saveProjectCanvasState } from "./db/saveProjectCanvasState";
 import { updateProjectDimensions } from "./db/updateProjectMetadata";
+import { downloadProjectRecovery } from "./db/downloadProjectRecovery";
 import { type Project } from "./types";
 import {
   createDefaultOgTemplateProject,
@@ -41,6 +42,8 @@ export default function App() {
     activeProperties,
     canvasLoadError,
     setCanvasLoadError,
+    canvasLoadWarnings,
+    setCanvasLoadWarnings,
   } = useEditorStore();
 
   const [isSaving, setIsSaving] = useState(false);
@@ -132,6 +135,7 @@ export default function App() {
     disposeCurrentController();
     // Clear any stale document error from the previous project
     useEditorStore.getState().setCanvasLoadError(null);
+    useEditorStore.getState().setCanvasLoadWarnings([]);
 
     const container = document.getElementById("canvas-container");
     const width = container?.clientWidth || 900;
@@ -205,6 +209,10 @@ export default function App() {
         useEditorStore.getState().setCanvasLoadError(
           err instanceof Error ? err.message : "Unknown document error"
         );
+      },
+      (warnings) => {
+        if (generation !== controllerGenerationRef.current) return;
+        useEditorStore.getState().setCanvasLoadWarnings(warnings);
       },
     );
 
@@ -632,6 +640,10 @@ export default function App() {
     handleResetToProjects();
   };
 
+  const handleDownloadProjectRecovery = () => {
+    if (currentProject) downloadProjectRecovery(currentProject);
+  };
+
   const appShell = (
     <div
       id="glyft-app-root"
@@ -895,6 +907,27 @@ export default function App() {
       {/* Bottom Status bar */}
       <StatusBar isSaving={isSaving} />
 
+      {canvasLoadWarnings.length > 0 && !canvasLoadError && (
+        <div
+          role="status"
+          className="fixed right-4 top-16 z-40 flex max-w-sm items-start gap-3 rounded-lg border border-amber-500/30 bg-zinc-900 p-3 text-sm shadow-xl"
+        >
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+          <p className="flex-1 text-zinc-200">
+            {canvasLoadWarnings.length === 1
+              ? "One damaged element was skipped while opening this project."
+              : `${canvasLoadWarnings.length} damaged elements were skipped while opening this project.`}
+          </p>
+          <button
+            type="button"
+            onClick={() => setCanvasLoadWarnings([])}
+            className="text-xs font-medium text-zinc-400 hover:text-zinc-100"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Document recovery overlay */}
       {canvasLoadError && currentProject && (
         <DocumentRecoveryDialog
@@ -903,6 +936,7 @@ export default function App() {
           onReplaceWithBlank={handleRecoveryReplaceWithBlank}
           onDeleteProject={handleRecoveryDelete}
           onGoBack={handleRecoveryGoBack}
+          onDownloadProjectData={handleDownloadProjectRecovery}
         />
       )}
     </div>

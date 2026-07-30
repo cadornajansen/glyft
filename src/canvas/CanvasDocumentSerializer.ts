@@ -3,10 +3,15 @@ import {
   type CanvasDocument,
   type CanvasObjectData,
 } from "../types";
+import {
+  CanvasDocumentValidator,
+  type CanvasDocumentWarning,
+} from "./CanvasDocumentValidator";
 
 export interface ParsedCanvasDocument {
   document: CanvasDocument;
   migrated: boolean;
+  warnings: CanvasDocumentWarning[];
 }
 
 export interface SerializeCanvasDocumentInput {
@@ -25,25 +30,38 @@ type UnknownCanvasDocument = Partial<CanvasDocument> &
  * migrations remain deterministic and independently testable.
  */
 export class CanvasDocumentSerializer {
+  private readonly validator = new CanvasDocumentValidator();
+
   public parse(canvasData: string): ParsedCanvasDocument {
-    const parsed = JSON.parse(canvasData) as UnknownCanvasDocument;
+    const parsedValue = JSON.parse(canvasData) as unknown;
+    if (!this.isRecord(parsedValue)) {
+      throw new Error("Canvas document must be an object.");
+    }
+    const parsed = parsedValue as UnknownCanvasDocument;
 
-    const version = this.readFiniteNumber(parsed.version) ?? 0;
-    const templateVersion = this.readFiniteNumber(parsed.templateVersion);
-    const background =
-      typeof parsed.background === "string" ? parsed.background : undefined;
-    const objects = this.readObjects(parsed.objects);
+    if (!Array.isArray(parsed.objects)) {
+      throw new Error("Canvas document objects must be an array.");
+    }
 
-    if (version >= CANVAS_DOCUMENT_VERSION) {
-      return {
-        document: {
-          version: CANVAS_DOCUMENT_VERSION,
-          templateVersion,
-          background,
-          objects,
-        },
-        migrated: false,
-      };
+    const version = this.readDocumentVersion(parsed.version);
+    const templateVersion = this.readOptionalFiniteNumber(
+      parsed.templateVersion,
+      "Canvas document templateVersion must be a finite number.",
+    );
+    const background = this.readOptionalString(
+      parsed.background,
+      "Canvas document background must be a string.",
+    );
+    const objects = parsed.objects;
+
+    if (version === CANVAS_DOCUMENT_VERSION) {
+      const validated = this.validator.validate({
+        version: CANVAS_DOCUMENT_VERSION,
+        templateVersion,
+        background,
+        objects: objects as CanvasObjectData[],
+      });
+      return { ...validated, migrated: false };
     }
 
     const legacyOriginX = this.readLegacyOrigin(parsed, [
@@ -55,17 +73,15 @@ export class CanvasDocumentSerializer {
       "documentOriginY",
     ]);
 
-    return {
-      document: {
-        version: CANVAS_DOCUMENT_VERSION,
-        templateVersion,
-        background,
-        objects: objects.map((object) =>
-          this.migrateLegacyObject(object, legacyOriginX, legacyOriginY),
-        ),
-      },
-      migrated: true,
-    };
+    const validated = this.validator.validate({
+      version: CANVAS_DOCUMENT_VERSION,
+      templateVersion,
+      background,
+      objects: objects.map((object) =>
+        this.migrateLegacyObject(object, legacyOriginX, legacyOriginY),
+      ),
+    });
+    return { ...validated, migrated: true };
   }
 
   public serialize({
@@ -86,15 +102,20 @@ export class CanvasDocumentSerializer {
     return JSON.stringify(document);
   }
 
-  private readObjects(value: unknown): CanvasObjectData[] {
-    if (!Array.isArray(value)) return [];
-
-    return value
-      .filter(
-        (object): object is CanvasObjectData =>
-          typeof object === "object" && object !== null,
-      )
-      .map((object) => ({ ...object }));
+  private readDocumentVersion(value: unknown): number {
+    if (value === undefined) return 0;
+    if (
+      typeof value !== "number" ||
+      !Number.isFinite(value) ||
+      !Number.isInteger(value) ||
+      value < 0
+    ) {
+      throw new Error("Canvas document version must be a non-negative integer.");
+    }
+    if (value > CANVAS_DOCUMENT_VERSION) {
+      throw new Error(`Unsupported canvas document version: ${value}.`);
+    }
+    return value;
   }
 
   private readLegacyOrigin(
@@ -134,5 +155,23 @@ export class CanvasDocumentSerializer {
     return typeof value === "number" && Number.isFinite(value)
       ? value
       : undefined;
+  }
+
+  private readOptionalFiniteNumber(value: unknown, errorMessage: string): number | undefined {
+    if (value === undefined) return undefined;
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new Error(errorMessage);
+    }
+    return value;
+  }
+
+  private readOptionalString(value: unknown, errorMessage: string): string | undefined {
+    if (value === undefined) return undefined;
+    if (typeof value !== "string") throw new Error(errorMessage);
+    return value;
+  }
+
+  private isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
   }
 }

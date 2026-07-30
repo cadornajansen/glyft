@@ -5,6 +5,8 @@ import {
   type CanvasObjectData,
   type Project,
 } from "../types";
+import { CanvasDocumentSerializer } from "../canvas/CanvasDocumentSerializer";
+import { type CanvasDocumentWarning } from "../canvas/CanvasDocumentValidator";
 
 export const GLYFT_TEMPLATE_FORMAT = "glyft-template";
 export const GLYFT_TEMPLATE_VERSION = 1;
@@ -35,6 +37,11 @@ export interface PortableTemplatePackage {
   document: CanvasDocument;
   assets: PortableTemplateAsset[];
   preview?: string;
+}
+
+export interface PortableTemplateImportResult {
+  project: Project;
+  warnings: CanvasDocumentWarning[];
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -259,7 +266,7 @@ export async function downloadProjectAsTemplate(projectId: string): Promise<void
 
 export async function importPortableTemplatePackage(
   input: unknown,
-): Promise<Project> {
+): Promise<PortableTemplateImportResult> {
   const template = validatePackage(input);
   const assetMap = new Map(template.assets.map((asset) => [asset.id, asset]));
   const restoredDocument: CanvasDocument = {
@@ -268,6 +275,9 @@ export async function importPortableTemplatePackage(
       restoreObjectAssets(object, assetMap),
     ),
   };
+  const parsedDocument = new CanvasDocumentSerializer().parse(
+    JSON.stringify(restoredDocument),
+  );
   const now = Date.now();
   const project: Project = {
     id: crypto.randomUUID(),
@@ -277,13 +287,15 @@ export async function importPortableTemplatePackage(
     createdAt: now,
     updatedAt: now,
     thumbnail: template.preview,
-    canvasData: JSON.stringify(restoredDocument),
+    canvasData: JSON.stringify(parsedDocument.document),
   };
   await saveProject(project);
-  return project;
+  return { project, warnings: parsedDocument.warnings };
 }
 
-export async function importPortableTemplateFile(file: File): Promise<Project> {
+export async function importPortableTemplateFile(
+  file: File,
+): Promise<PortableTemplateImportResult> {
   if (file.size > MAX_TEMPLATE_FILE_BYTES) {
     throw new Error("Template exceeds the 64 MB package limit.");
   }

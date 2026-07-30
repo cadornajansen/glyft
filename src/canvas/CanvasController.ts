@@ -15,6 +15,7 @@ import { ExportCanvasService } from "./ExportCanvasService";
 import { CanvasServices } from "./CanvasServices";
 import { useEditorStore, type ActiveProperties } from "../stores/editorStore";
 import { type CanvasObjectData, type Project } from "../types";
+import { type CanvasDocumentWarning } from "./CanvasDocumentValidator";
 
 export class CanvasController {
   public canvas: FabricCanvas | null = null;
@@ -35,6 +36,7 @@ export class CanvasController {
     | ((thumbnail: string, canvasData: string) => void)
     | null = null;
   private onLoadErrorCallback: ((err: Error) => void) | null = null;
+  private onLoadWarningsCallback: ((warnings: CanvasDocumentWarning[]) => void) | null = null;
 
   private handleKeyDown = (e: KeyboardEvent) => {
     if (e.code === "Space") {
@@ -72,9 +74,11 @@ export class CanvasController {
     project: Project,
     onSave: (thumbnail: string, canvasData: string) => void,
     onLoadError?: (err: Error) => void,
+    onLoadWarnings?: (warnings: CanvasDocumentWarning[]) => void,
   ) {
     this.onProjectSaveCallback = onSave;
     this.onLoadErrorCallback = onLoadError ?? null;
+    this.onLoadWarningsCallback = onLoadWarnings ?? null;
     this.readyPromise = this.initCanvas(canvasId, width, height, project);
   }
 
@@ -155,6 +159,9 @@ export class CanvasController {
         }
 
         await this.loadObjects(parsedDocument.document.objects);
+        if (parsedDocument.warnings.length > 0) {
+          this.onLoadWarningsCallback?.(parsedDocument.warnings);
+        }
       } catch (err) {
         const error = err instanceof Error ? err : new Error(String(err));
         console.error("Error parsing canvas data:", error);
@@ -1372,6 +1379,7 @@ export class CanvasController {
     this.services = null;
     this.artboard = null;
     this.onProjectSaveCallback = null;
+    this.onLoadWarningsCallback = null;
   }
 
   public viewportToDocumentPoint(

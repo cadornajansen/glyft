@@ -131,7 +131,14 @@ export function ExportDropdown({ onExport }: ExportDropdownProps) {
     setIsImporting(true);
     setIsOpen(false);
     try {
-      await importPortableTemplateFile(file);
+      const imported = await importPortableTemplateFile(file);
+      if (imported.warnings.length > 0) {
+        window.alert(
+          imported.warnings.length === 1
+            ? "Template imported with one damaged element skipped."
+            : `Template imported with ${imported.warnings.length} damaged elements skipped.`,
+        );
+      }
       window.location.reload();
     } catch (error) {
       window.alert(

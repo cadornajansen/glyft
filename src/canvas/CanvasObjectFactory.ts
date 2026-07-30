@@ -57,6 +57,7 @@ export class CanvasObjectFactory {
         break;
 
       case "itext":
+      case "i-text":
         object = new IText(
           typeof objectData.text === "string" ? objectData.text : "Text",
           options,

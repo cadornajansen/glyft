@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertTriangle, Trash2, RefreshCw } from "lucide-react";
+import { AlertTriangle, Download, Trash2, RefreshCw } from "lucide-react";
 
 interface DocumentRecoveryDialogProps {
   projectName: string;
@@ -7,6 +7,7 @@ interface DocumentRecoveryDialogProps {
   onReplaceWithBlank: () => void;
   onDeleteProject: () => void;
   onGoBack: () => void;
+  onDownloadProjectData: () => void;
 }
 
 /**
@@ -19,6 +20,7 @@ export function DocumentRecoveryDialog({
   onReplaceWithBlank,
   onDeleteProject,
   onGoBack,
+  onDownloadProjectData,
 }: DocumentRecoveryDialogProps) {
   return (
     <div
@@ -50,8 +52,7 @@ export function DocumentRecoveryDialog({
         <div className="p-5 space-y-3">
           <p className="text-sm text-zinc-300 leading-relaxed">
             This project&apos;s canvas data may be corrupted and cannot be displayed.
-            You can start fresh with a blank canvas, permanently delete the
-            project, or dismiss this message and continue working.
+            Download the original project data before starting fresh or deleting it.
           </p>
           {errorMessage && (
             <details className="text-xs text-zinc-500">
@@ -67,6 +68,14 @@ export function DocumentRecoveryDialog({
 
         {/* Footer */}
         <div className="flex flex-col-reverse gap-2 p-5 pt-0 sm:flex-row sm:justify-end">
+          <button
+            id="recovery-download-btn"
+            onClick={onDownloadProjectData}
+            className="flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100 transition-colors"
+          >
+            <Download className="h-4 w-4" />
+            Download project data
+          </button>
           <button
             id="recovery-goback-btn"
             onClick={onGoBack}

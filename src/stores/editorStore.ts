@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { type Project, type ToolType } from "../types";
+import { type CanvasDocumentWarning } from "../canvas/CanvasDocumentValidator";
 
 export interface ActiveProperties {
   id?: string;
@@ -62,6 +63,7 @@ interface EditorUIState {
   lastAutosaveAt: number;
   /** Non-null when a project's canvasData failed to parse on load. */
   canvasLoadError: string | null;
+  canvasLoadWarnings: CanvasDocumentWarning[];
 
   setCurrentProjectId: (id: string | null) => void;
   setCurrentProject: (project: Project | null) => void;
@@ -80,6 +82,7 @@ interface EditorUIState {
   setIsPanning: (panning: boolean) => void;
   notifyAutosaved: (ts: number) => void;
   setCanvasLoadError: (msg: string | null) => void;
+  setCanvasLoadWarnings: (warnings: CanvasDocumentWarning[]) => void;
   resetEditorSession: () => void;
 }
 
@@ -102,6 +105,7 @@ export const useEditorStore = create<EditorUIState>((set) => ({
   isPanning: false,
   lastAutosaveAt: 0,
   canvasLoadError: null,
+  canvasLoadWarnings: [],
 
   setCurrentProjectId: (id) => set({ currentProjectId: id }),
   setCurrentProject: (project) => set({ currentProject: project }),
@@ -120,6 +124,7 @@ export const useEditorStore = create<EditorUIState>((set) => ({
   setIsPanning: (panning) => set({ isPanning: panning }),
   notifyAutosaved: (ts) => set({ lastAutosaveAt: ts }),
   setCanvasLoadError: (msg) => set({ canvasLoadError: msg }),
+  setCanvasLoadWarnings: (warnings) => set({ canvasLoadWarnings: warnings }),
   resetEditorSession: () =>
     set({
       selectedObjectCount: 0,
@@ -129,5 +134,6 @@ export const useEditorStore = create<EditorUIState>((set) => ({
       canUndo: false,
       canRedo: false,
       isPanning: false,
+      canvasLoadWarnings: [],
     }),
 }));
