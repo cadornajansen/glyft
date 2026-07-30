@@ -112,3 +112,4 @@ Use this file as the first source of context before modifying this repository. K
 - Canvas document loads now reject invalid document envelopes, skip malformed individual objects with structured warnings, and offer a raw-project recovery download for fatal corruption.
 - npm is the sole supported package manager; starter AI/server dependencies and alternate lockfiles are removed.
 - Source-architecture Phase 1 moved stable app, editor, project, recovery, and template modules into feature-owned directories without behavior changes. `App.tsx`, `Sidebar.tsx`, `types.ts`, pages, and runtime patch files remain intentionally deferred.
+- Source-architecture Phase 2A moved project loading, controller lifecycle sequencing, autosave debounce guards, and document-recovery actions into `src/features/projects/session/`. `App.tsx` retains editor UI, layout effects, commands, and recovery presentation.

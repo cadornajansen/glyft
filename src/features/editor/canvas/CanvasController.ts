@@ -38,6 +38,7 @@ export class CanvasController {
     | null = null;
   private onLoadErrorCallback: ((err: Error) => void) | null = null;
   private onLoadWarningsCallback: ((warnings: CanvasDocumentWarning[]) => void) | null = null;
+  private onHistoryErrorCallback: ((message: string | null) => void) | null = null;
 
   private handleKeyDown = (e: KeyboardEvent) => {
     if (e.code === "Space") {
@@ -76,10 +77,12 @@ export class CanvasController {
     onSave: (thumbnail: string, canvasData: string) => void,
     onLoadError?: (err: Error) => void,
     onLoadWarnings?: (warnings: CanvasDocumentWarning[]) => void,
+    onHistoryError?: (message: string | null) => void,
   ) {
     this.onProjectSaveCallback = onSave;
     this.onLoadErrorCallback = onLoadError ?? null;
     this.onLoadWarningsCallback = onLoadWarnings ?? null;
+    this.onHistoryErrorCallback = onHistoryError ?? null;
     this.readyPromise = this.initCanvas(canvasId, width, height, project);
   }
 
@@ -571,18 +574,23 @@ export class CanvasController {
 
     if (result.status === "failed") {
       console.error(`Failed to ${action} canvas state:`, result.error);
-      useEditorStore.getState().setHistoryError(
-        `Could not ${action}. Your canvas was left unchanged.`,
-      );
+      this.reportHistoryError(`Could not ${action}. Your canvas was left unchanged.`);
       return;
     }
 
-    const store = useEditorStore.getState();
-    store.setHistoryError(null);
+    this.reportHistoryError(null);
     if (result.warnings.length > 0) {
       this.onLoadWarningsCallback?.(result.warnings);
     }
     void this.triggerAutosave();
+  }
+
+  private reportHistoryError(message: string | null): void {
+    if (this.onHistoryErrorCallback) {
+      this.onHistoryErrorCallback(message);
+      return;
+    }
+    useEditorStore.getState().setHistoryError(message);
   }
   private getCleanCanvasJSON(): string {
     if (!this.canvas || !this.services) return "";
@@ -1428,6 +1436,7 @@ export class CanvasController {
     this.artboard = null;
     this.onProjectSaveCallback = null;
     this.onLoadWarningsCallback = null;
+    this.onHistoryErrorCallback = null;
   }
 
   public viewportToDocumentPoint(
