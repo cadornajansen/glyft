@@ -5,7 +5,7 @@ Use this file as the first source of context before modifying this repository. K
 ## Repository
 
 - Repository: `cadornajansen/glyft`
-- Active development branch: `feature/editor-polish`
+- Active development branch: `refactor/source-architecture`
 - Main stack: React, Vite, TypeScript, Fabric.js, Zustand, Dexie, Tailwind CSS
 - Product: local-first browser graphics editor
 - Package manager: npm (`package-lock.json` is authoritative)
@@ -37,32 +37,26 @@ Use this file as the first source of context before modifying this repository. K
 
 ## Core architecture
 
+- `src/app/`
+  - Root application composition, route resolution, error boundary, and global styles
+- `src/features/editor/canvas/`
+  - Fabric controller, document restoration, history, viewport, snapping, object, layer, image, and selection services
+- `src/features/editor/export/`
+  - High-resolution raster and SVG export service
+- `src/features/editor/components/`
+  - Toolbar, layers, properties, status, export UI, and editor property controls
+- `src/features/editor/state/`
+  - Editor Zustand UI state
+- `src/features/projects/persistence/`
+  - Dexie project persistence and transaction-safe project updates
+- `src/features/projects/recovery/`
+  - Corrupt-project recovery artifact download and dialog
+- `src/features/templates/`
+  - Portable `.glyft` serialization and ready-made template catalog
 - `src/components/Sidebar.tsx`
-  - Projects list
-  - Starter presets
-  - Ready-made templates
-- `src/components/ExportDropdown.tsx`
-  - PNG, JPEG, WebP, SVG export
-  - Save as `.glyft` template
-  - `.glyft` template import button beside Export
-- `src/canvas/CanvasController.ts`
-  - Main canvas/editor orchestration
-- `src/canvas/CanvasObjectFactory.ts`
-  - Restores persisted Fabric objects, including recursive groups
-- `src/canvas/CanvasLayerService.ts`
-  - Recursive layer tree and nested object lookup
-- `src/canvas/ExportCanvasService.ts`
-  - High-resolution raster and SVG export
-- `src/stores/editorStore.ts`
-  - Editor UI state
-- `src/db/projectDb.ts`
-  - Dexie project persistence
-- `src/db/saveProjectCanvasState.ts`
-  - Transaction-safe helper to persist project canvas data and thumbnail without overwriting newer metadata
-- `src/templates/portableTemplate.ts`
-  - Portable `.glyft` serialization, validation, asset bundling, and import
-- `src/templates/catalog.ts`
-  - Shared ready-made template catalog for the editor and future landing page
+  - Deferred mixed project/template UI; split only during responsibility cleanup
+- `src/canvas/install*.ts` and `src/canvas/layerSelectionBridge.ts`
+  - Deferred runtime compatibility patches; replace gradually rather than treating as permanent architecture
 
 ## Current implemented features
 
@@ -117,3 +111,4 @@ Use this file as the first source of context before modifying this repository. K
 - Extended the Vitest suite in `src/db/saveProjectCanvasState.test.ts` to include 7 new regression tests verifying metadata preservation, concurrency, and independent duplicate states.
 - Canvas document loads now reject invalid document envelopes, skip malformed individual objects with structured warnings, and offer a raw-project recovery download for fatal corruption.
 - npm is the sole supported package manager; starter AI/server dependencies and alternate lockfiles are removed.
+- Source-architecture Phase 1 moved stable app, editor, project, recovery, and template modules into feature-owned directories without behavior changes. `App.tsx`, `Sidebar.tsx`, `types.ts`, pages, and runtime patch files remain intentionally deferred.
