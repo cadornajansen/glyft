@@ -31,6 +31,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.0.0",
     "dexie": "^4.4.4",
     "fabric": "^7.4.0",
     "lucide-react": "^0.546.0",
@@ -40,10 +42,10 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.1.14",
     "@types/node": "^22.14.0",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
     "fake-indexeddb": "^6.0.0",
     "tailwindcss": "^4.1.14",
