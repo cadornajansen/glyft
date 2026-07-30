@@ -25,6 +25,7 @@ export default function App() {
   const {
     currentProject,
     showGrid,
+    isLeftSidebarTransitioning,
     isRightSidebarOpen,
     setRightSidebarOpen,
     selectedObjectCount,
@@ -73,7 +74,7 @@ export default function App() {
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const { width, height } = entry.contentRect;
-        if (canvasControllerRef.current) {
+        if (canvasControllerRef.current && !isLeftSidebarTransitioning) {
           canvasControllerRef.current.resize(width, height);
         }
       }
@@ -83,7 +84,15 @@ export default function App() {
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [isLeftSidebarTransitioning]);
+
+  useEffect(() => {
+    if (isLeftSidebarTransitioning) return;
+    const container = document.getElementById("canvas-container");
+    if (container && canvasControllerRef.current) {
+      canvasControllerRef.current.resize(container.clientWidth, container.clientHeight);
+    }
+  }, [isLeftSidebarTransitioning]);
 
   // 4. Grid visibility sync
   useEffect(() => {
