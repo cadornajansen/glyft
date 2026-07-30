@@ -5,8 +5,8 @@ import { installCompactSelectionUI } from "../canvas/installCompactSelectionUI";
 import { installElementContextMenu } from "../canvas/installElementContextMenu";
 import { installTextPropertyPolish } from "../canvas/installTextPropertyPolish";
 
-import "../propertiesPanelPolish.css";
-import "../sidebarPolish.css";
+import "../features/editor/styles/propertiesPanelPolish.css";
+import "../features/editor/styles/sidebarPolish.css";
 
 let hasInstalled = false;
 

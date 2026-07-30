@@ -1,23 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Sidebar } from './components/Sidebar';
-import { Toolbar } from './components/Toolbar';
-import { PropertiesPanel } from './components/PropertiesPanel';
-import { LayersPanel } from './components/LayersPanel';
-import { StatusBar } from './components/StatusBar';
-import { AppErrorBoundary } from "./components/AppErrorBoundary";
-import { DocumentRecoveryDialog } from "./components/DocumentRecoveryDialog";
-import { CanvasController } from "./canvas/CanvasController";
-import { useEditorStore, type ActiveProperties } from "./stores/editorStore";
-import { getAllProjects, saveProject, deleteProject, db } from "./db/projectDb";
-import { saveProjectCanvasState } from "./db/saveProjectCanvasState";
-import { updateProjectDimensions } from "./db/updateProjectMetadata";
-import { downloadProjectRecovery } from "./db/downloadProjectRecovery";
-import { type Project } from "./types";
-import {
-  createDefaultOgTemplateProject,
-  DEFAULT_OG_TEMPLATE_PROJECT_ID,
-  DEFAULT_OG_TEMPLATE_VERSION,
-} from "./templates/defaultOgTemplate";
+import { Toolbar } from './features/editor/components/Toolbar';
+import { PropertiesPanel } from './features/editor/components/PropertiesPanel';
+import { LayersPanel } from './features/editor/components/LayersPanel';
+import { StatusBar } from './features/editor/components/StatusBar';
+import { AppErrorBoundary } from "./app/AppErrorBoundary";
+import { DocumentRecoveryDialog } from "./features/projects/recovery/DocumentRecoveryDialog";
+import { useEditorStore, type ActiveProperties } from "./features/editor/state/editorStore";
+import { updateProjectDimensions } from "./features/projects/persistence/updateProjectMetadata";
+import { useProjectSession } from "./features/projects/session/useProjectSession";
 import {
   Copy,
   Clipboard,
@@ -31,27 +22,33 @@ import {
 
 export default function App() {
   const {
-    currentProjectId,
-    setCurrentProjectId,
     currentProject,
-    setCurrentProject,
     showGrid,
     isRightSidebarOpen,
     setRightSidebarOpen,
     selectedObjectCount,
     activeProperties,
     canvasLoadError,
-    setCanvasLoadError,
     canvasLoadWarnings,
     setCanvasLoadWarnings,
     historyError,
     setHistoryError,
   } = useEditorStore();
 
-  const [isSaving, setIsSaving] = useState(false);
-  const canvasControllerRef = useRef<CanvasController | null>(null);
-  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const controllerGenerationRef = useRef(0);
+  const {
+    controllerRef: canvasControllerRef,
+    isSaving,
+    loadProject: handleLoadProject,
+    deleteProject: handleDeleteProject,
+    resetToProjects: handleResetToProjects,
+    replaceCorruptDocumentWithBlank: handleRecoveryReplaceWithBlank,
+    deleteCorruptProject: handleRecoveryDelete,
+    leaveCorruptProject: handleRecoveryGoBack,
+    downloadCorruptProjectData: handleDownloadProjectRecovery,
+  } = useProjectSession({
+    canvasId: "fabric-canvas",
+    containerId: "canvas-container",
+  });
 
   // States for interactive UI features
   const [layersPanelHeight, setLayersPanelHeight] = useState(240);
@@ -60,244 +57,6 @@ export default function App() {
     y: number;
   } | null>(null);
   const isResizingRef = useRef(false);
-
-  // 1. Initial Database Seeding
-  useEffect(() => {
-    async function initDb() {
-      const seedTemplateProject = createDefaultOgTemplateProject();
-      let projects = await getAllProjects();
-
-      const seedProject = projects.find(
-        (project) => project.id === DEFAULT_OG_TEMPLATE_PROJECT_ID,
-      );
-
-      if (seedProject) {
-        let savedTemplateVersion = 0;
-
-        try {
-          const parsedCanvasData = JSON.parse(seedProject.canvasData) as {
-            templateVersion?: unknown;
-          };
-          savedTemplateVersion =
-            typeof parsedCanvasData.templateVersion === "number"
-              ? parsedCanvasData.templateVersion
-              : 0;
-        } catch {
-          savedTemplateVersion = 0;
-        }
-
-        if (savedTemplateVersion < DEFAULT_OG_TEMPLATE_VERSION) {
-          const repairedSeedProject: Project = {
-            ...seedProject,
-            width: seedTemplateProject.width,
-            height: seedTemplateProject.height,
-            canvasData: seedTemplateProject.canvasData,
-            updatedAt: Date.now(),
-          };
-
-          await saveProject(repairedSeedProject);
-          projects = await getAllProjects();
-        }
-      }
-
-      if (projects.length === 0) {
-        await saveProject(seedTemplateProject);
-        setCurrentProjectId(seedTemplateProject.id);
-        setCurrentProject(seedTemplateProject);
-        await loadProjectIntoCanvas(seedTemplateProject);
-      } else {
-        // Load the last updated project
-        const lastProj = projects[0];
-        setCurrentProjectId(lastProj.id);
-        setCurrentProject(lastProj);
-        await loadProjectIntoCanvas(lastProj);
-      }
-    }
-    initDb();
-  }, []);
-
-  // 2. Load Project into Fabric Canvas
-  const clearPendingSave = () => {
-    if (saveTimeoutRef.current) {
-      clearTimeout(saveTimeoutRef.current);
-      saveTimeoutRef.current = null;
-    }
-  };
-
-  const disposeCurrentController = () => {
-    controllerGenerationRef.current += 1;
-    clearPendingSave();
-    canvasControllerRef.current?.dispose();
-    canvasControllerRef.current = null;
-    setIsSaving(false);
-    useEditorStore.getState().resetEditorSession();
-  };
-
-  const loadProjectIntoCanvas = async (project: Project) => {
-    disposeCurrentController();
-    // Clear any stale document error from the previous project
-    useEditorStore.getState().setCanvasLoadError(null);
-    useEditorStore.getState().setCanvasLoadWarnings([]);
-
-    const container = document.getElementById("canvas-container");
-    const width = container?.clientWidth || 900;
-    const height = container?.clientHeight || 600;
-    const generation = ++controllerGenerationRef.current;
-    const projectId = project.id;
-
-    const controller = new CanvasController(
-      "fabric-canvas",
-      width,
-      height,
-      project,
-      (thumbnail, canvasData) => {
-        if (generation !== controllerGenerationRef.current) return;
-        if (projectId !== useEditorStore.getState().currentProjectId) return;
-
-        // Autosave callback from fabric events
-        setIsSaving(true);
-        clearPendingSave();
-
-        saveTimeoutRef.current = setTimeout(async () => {
-          if (generation !== controllerGenerationRef.current) {
-            setIsSaving(false);
-            return;
-          }
-
-          const storeStateBefore = useEditorStore.getState();
-          if (
-            storeStateBefore.currentProjectId !== projectId ||
-            !storeStateBefore.currentProject ||
-            storeStateBefore.currentProject.id !== projectId
-          ) {
-            setIsSaving(false);
-            return;
-          }
-
-          // Do not write canvas state over a corrupted document the user hasn't resolved yet
-          if (storeStateBefore.canvasLoadError) {
-            setIsSaving(false);
-            return;
-          }
-
-          const updatedProj = await saveProjectCanvasState(
-            projectId,
-            canvasData,
-            thumbnail,
-            Date.now(),
-          );
-
-          if (!updatedProj) {
-            setIsSaving(false);
-            return;
-          }
-
-          if (generation !== controllerGenerationRef.current) {
-            setIsSaving(false);
-            return;
-          }
-
-          const storeStateAfter = useEditorStore.getState();
-          if (storeStateAfter.currentProjectId === projectId) {
-            setCurrentProject(updatedProj);
-          }
-          // Signal sidebar to re-query the project list so thumbnails/timestamps refresh
-          useEditorStore.getState().notifyAutosaved(Date.now());
-          setIsSaving(false);
-        }, 1200); // Debounce database saves
-      },
-      (err) => {
-        // onLoadError: canvas document failed to parse
-        useEditorStore.getState().setCanvasLoadError(
-          err instanceof Error ? err.message : "Unknown document error"
-        );
-      },
-      (warnings) => {
-        if (generation !== controllerGenerationRef.current) return;
-        useEditorStore.getState().setCanvasLoadWarnings(warnings);
-      },
-    );
-
-    canvasControllerRef.current = controller;
-
-    // Zoom to fit centered after objects are fully loaded
-    controller.readyPromise.then(() => {
-      if (
-        generation !== controllerGenerationRef.current ||
-        canvasControllerRef.current !== controller
-      ) {
-        return;
-      }
-
-      controller.zoomToFit();
-    });
-  };
-
-  const handleLoadProject = async (id: string) => {
-    try {
-      const proj = await db.projects.get(id);
-      if (proj) {
-        setCurrentProjectId(proj.id);
-        setCurrentProject(proj);
-        await loadProjectIntoCanvas(proj);
-      }
-    } catch (error) {
-      console.error("Failed to load project", error);
-    }
-  };
-
-  const handleResetToProjects = () => {
-    disposeCurrentController();
-    setCurrentProjectId(null);
-    setCurrentProject(null);
-    setIsSaving(false);
-  };
-
-  const handleDeleteProject = async (projectId: string) => {
-    const isActive = currentProjectId === projectId;
-
-    if (!isActive) {
-      try {
-        await deleteProject(projectId);
-      } catch (error) {
-        console.error("Failed to delete project", error);
-      }
-      return;
-    }
-
-    const activeProjectSnapshot = currentProject;
-    controllerGenerationRef.current += 1;
-    clearPendingSave();
-    setIsSaving(false);
-    canvasControllerRef.current?.dispose();
-    canvasControllerRef.current = null;
-    useEditorStore.getState().resetEditorSession();
-
-    try {
-      await deleteProject(projectId);
-
-      const remainingProjects = await getAllProjects();
-      const nextProject = remainingProjects[0] ?? null;
-
-      if (nextProject) {
-        setCurrentProjectId(nextProject.id);
-        setCurrentProject(nextProject);
-        await loadProjectIntoCanvas(nextProject);
-      } else {
-        setCurrentProjectId(null);
-        setCurrentProject(null);
-      }
-    } catch (error) {
-      console.error("Failed to delete project", error);
-      setIsSaving(false);
-
-      if (activeProjectSnapshot) {
-        setCurrentProjectId(activeProjectSnapshot.id);
-        setCurrentProject(activeProjectSnapshot);
-        await loadProjectIntoCanvas(activeProjectSnapshot);
-      }
-    }
-  };
 
   // 3. Responsive Resize Support
   useEffect(() => {
@@ -619,33 +378,6 @@ export default function App() {
     document.removeEventListener("mouseup", handleResizeMouseUp);
   };
 
-  // 7. Document recovery handlers
-  const handleRecoveryReplaceWithBlank = async () => {
-    if (!canvasControllerRef.current) return;
-    // Clear the error first so the autosave guard (canvasLoadError check) lets this write through,
-    // then persist the blank canvas state.
-    setCanvasLoadError(null);
-    canvasControllerRef.current.saveToHistory();
-    await canvasControllerRef.current.triggerAutosave();
-  };
-
-  const handleRecoveryDelete = async () => {
-    if (currentProjectId) {
-      await handleDeleteProject(currentProjectId);
-    }
-    // Clear error after deletion so dialog only closes on success
-    setCanvasLoadError(null);
-  };
-
-  const handleRecoveryGoBack = () => {
-    setCanvasLoadError(null);
-    handleResetToProjects();
-  };
-
-  const handleDownloadProjectRecovery = () => {
-    if (currentProject) downloadProjectRecovery(currentProject);
-  };
-
   const appShell = (
     <div
       id="glyft-app-root"
@@ -670,8 +402,12 @@ export default function App() {
       <div className="flex flex-1 w-full overflow-hidden">
         {/* Left Side: Projects, Starter preset options, File Drag Import */}
         <Sidebar
-          onLoadProject={handleLoadProject}
-          onDeleteProject={handleDeleteProject}
+          onLoadProject={async (projectId) => {
+            await handleLoadProject(projectId);
+          }}
+          onDeleteProject={async (projectId) => {
+            await handleDeleteProject(projectId);
+          }}
           onAddImage={handleAddImage}
           onAddSVG={handleAddSVG}
         />

@@ -3,8 +3,8 @@ import {
   Group,
   type FabricObject,
 } from "fabric";
-import { CanvasController } from "./CanvasController";
-import { useEditorStore } from "../stores/editorStore";
+import { CanvasController } from "../features/editor/canvas/CanvasController";
+import { useEditorStore } from "../features/editor/state/editorStore";
 
 const MULTI_SELECTION_PREFIX = "__glyft_layer_selection__:";
 const INSTALLED_FLAG = "__glyftLayerSelectionBridgeInstalled";

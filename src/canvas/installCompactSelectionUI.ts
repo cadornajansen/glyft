@@ -1,5 +1,5 @@
 import { Canvas as FabricCanvas, FabricObject } from "fabric";
-import { CanvasController } from "./CanvasController";
+import { CanvasController } from "../features/editor/canvas/CanvasController";
 
 const INSTALLED_FLAG = "__glyftCompactSelectionUIInstalled";
 const ADD_PATCH_FLAG = "__glyftCompactSelectionAddPatched";
