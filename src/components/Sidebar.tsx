@@ -19,14 +19,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { createNewProject, getAllProjects, saveProject } from "../db/projectDb";
+import { createNewProject, getAllProjects, saveProject } from "../features/projects/persistence/projectDb";
 import { useEditorStore } from "../features/editor/state/editorStore";
 import { READY_MADE_TEMPLATES } from "../templates/catalog";
 import {
   importPortableTemplateFile,
   importPortableTemplatePackage,
 } from "../templates/portableTemplate";
-import { renameProject, duplicateLatestProject } from "../db/updateProjectMetadata";
+import { renameProject, duplicateLatestProject } from "../features/projects/persistence/updateProjectMetadata";
 import type { Project } from "../types";
 
 interface Preset {

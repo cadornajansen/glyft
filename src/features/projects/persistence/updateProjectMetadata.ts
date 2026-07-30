@@ -1,5 +1,5 @@
 import { db } from "./projectDb";
-import { type Project } from "../types";
+import { type Project } from "../../../types";
 
 /**
  * Transactional helper to update only the artboard dimensions of a project,

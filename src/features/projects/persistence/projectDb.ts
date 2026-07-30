@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import { CANVAS_DOCUMENT_VERSION, type Project } from "../types";
+import { CANVAS_DOCUMENT_VERSION, type Project } from "../../../types";
 
 export class GlyftDatabase extends Dexie {
   projects!: Table<Project>;

@@ -10,7 +10,7 @@ import {
 import { useEditorStore } from "../state/editorStore";
 import { useState } from "react";
 
-import { resetLocalApp } from "../../../db/projectDb";
+import { resetLocalApp } from "../../projects/persistence/projectDb";
 interface StatusBarProps {
   isSaving: boolean;
 }

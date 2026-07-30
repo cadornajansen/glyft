@@ -3,7 +3,7 @@ import "fake-indexeddb/auto";
 import { db } from "./projectDb";
 import { saveProjectCanvasState } from "./saveProjectCanvasState";
 import { updateProjectDimensions, renameProject, duplicateLatestProject } from "./updateProjectMetadata";
-import { type Project } from "../types";
+import { type Project } from "../../../types";
 
 describe("saveProjectCanvasState", () => {
   beforeEach(async () => {

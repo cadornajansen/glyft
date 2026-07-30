@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Project } from "../types";
+import { type Project } from "../../../types";
 import {
   GLYFT_PROJECT_RECOVERY_FORMAT,
   GLYFT_PROJECT_RECOVERY_VERSION,

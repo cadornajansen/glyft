@@ -5,13 +5,13 @@ import { PropertiesPanel } from './features/editor/components/PropertiesPanel';
 import { LayersPanel } from './features/editor/components/LayersPanel';
 import { StatusBar } from './features/editor/components/StatusBar';
 import { AppErrorBoundary } from "./app/AppErrorBoundary";
-import { DocumentRecoveryDialog } from "./components/DocumentRecoveryDialog";
+import { DocumentRecoveryDialog } from "./features/projects/recovery/DocumentRecoveryDialog";
 import { CanvasController } from "./features/editor/canvas/CanvasController";
 import { useEditorStore, type ActiveProperties } from "./features/editor/state/editorStore";
-import { getAllProjects, saveProject, deleteProject, db } from "./db/projectDb";
-import { saveProjectCanvasState } from "./db/saveProjectCanvasState";
-import { updateProjectDimensions } from "./db/updateProjectMetadata";
-import { downloadProjectRecovery } from "./db/downloadProjectRecovery";
+import { getAllProjects, saveProject, deleteProject, db } from "./features/projects/persistence/projectDb";
+import { saveProjectCanvasState } from "./features/projects/persistence/saveProjectCanvasState";
+import { updateProjectDimensions } from "./features/projects/persistence/updateProjectMetadata";
+import { downloadProjectRecovery } from "./features/projects/recovery/downloadProjectRecovery";
 import { type Project } from "./types";
 import {
   createDefaultOgTemplateProject,

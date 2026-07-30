@@ -1,5 +1,5 @@
 import { db } from "./projectDb";
-import { type Project } from "../types";
+import { type Project } from "../../../types";
 
 /**
  * Transaction-safe helper to persist project canvas data and thumbnail.

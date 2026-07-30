@@ -1,4 +1,4 @@
-import { getProjectById, saveProject } from "../db/projectDb";
+import { getProjectById, saveProject } from "../features/projects/persistence/projectDb";
 import {
   CANVAS_DOCUMENT_VERSION,
   type CanvasDocument,
