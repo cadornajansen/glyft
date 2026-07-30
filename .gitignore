@@ -7,3 +7,8 @@ coverage/
 .env*
 !.env.example
 .claude/
+
+# npm is authoritative for the repository; pnpm may be used locally without
+# introducing a competing lockfile or workspace configuration.
+pnpm-lock.yaml
+pnpm-workspace.yaml
