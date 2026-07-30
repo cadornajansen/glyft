@@ -1,4 +1,4 @@
-import { CANVAS_DOCUMENT_VERSION, type Project } from "../types";
+import { CANVAS_DOCUMENT_VERSION, type Project } from "../../../types";
 
 export const DEFAULT_OG_TEMPLATE_VERSION = 3;
 export const DEFAULT_OG_TEMPLATE_PROJECT_ID = "seed-og-template";

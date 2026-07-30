@@ -17,7 +17,7 @@ import {
   createDefaultOgTemplateProject,
   DEFAULT_OG_TEMPLATE_PROJECT_ID,
   DEFAULT_OG_TEMPLATE_VERSION,
-} from "./templates/defaultOgTemplate";
+} from "./features/templates/catalog/defaultOgTemplate";
 import {
   Copy,
   Clipboard,

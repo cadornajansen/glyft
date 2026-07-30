@@ -13,7 +13,7 @@ import { useEditorStore } from "../state/editorStore";
 import {
   downloadProjectAsTemplate,
   importPortableTemplateFile,
-} from "../../../templates/portableTemplate";
+} from "../../templates/portability/portableTemplate";
 
 export type ExportFormat = "png" | "jpeg" | "webp" | "svg";
 type ExportOperation = ExportFormat | "template";

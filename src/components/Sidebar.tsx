@@ -21,11 +21,11 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { createNewProject, getAllProjects, saveProject } from "../features/projects/persistence/projectDb";
 import { useEditorStore } from "../features/editor/state/editorStore";
-import { READY_MADE_TEMPLATES } from "../templates/catalog";
+import { READY_MADE_TEMPLATES } from "../features/templates/catalog/catalog";
 import {
   importPortableTemplateFile,
   importPortableTemplatePackage,
-} from "../templates/portableTemplate";
+} from "../features/templates/portability/portableTemplate";
 import { renameProject, duplicateLatestProject } from "../features/projects/persistence/updateProjectMetadata";
 import type { Project } from "../types";
 

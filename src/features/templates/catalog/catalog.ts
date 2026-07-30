@@ -1,4 +1,4 @@
-import type { PortableTemplatePackage } from "./portableTemplate";
+import type { PortableTemplatePackage } from "../portability/portableTemplate";
 
 export interface ReadyMadeTemplate {
   id: string;
