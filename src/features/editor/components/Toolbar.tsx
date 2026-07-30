@@ -52,6 +52,7 @@ export function Toolbar({
     activeTool,
     setActiveTool,
     zoom,
+    fitZoom,
     showGrid,
     setShowGrid,
     canUndo,
@@ -60,6 +61,7 @@ export function Toolbar({
   } = useEditorStore();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const relativeZoom = zoom / fitZoom;
 
   const tools = [
     {
@@ -263,7 +265,9 @@ export function Toolbar({
             </div>
 
             <div className="flex items-center gap-3 rounded border border-[#333] bg-[#1a1a1a] px-2 py-1 font-mono text-[10px]">
-              <span className="text-[#a1a1a1]">{Math.round(zoom * 100)}%</span>
+              <span className="text-[#a1a1a1]" title={`Actual scale: ${Math.round(zoom * 100)}%`}>
+                {Math.round(relativeZoom * 100)}%
+              </span>
               <div className="h-3 w-px bg-[#333]" />
               <div className="flex select-none gap-2">
                 <button

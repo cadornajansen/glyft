@@ -52,6 +52,7 @@ export class CanvasServices {
       // Keep document fitting and zoom anchored to the usable editor area.
       leftInset: 320,
       onZoomChange: (zoom) => useEditorStore.getState().setZoom(zoom),
+      onFitZoomChange: (zoom) => useEditorStore.getState().setFitZoom(zoom),
     });
 
     this.images = new CanvasImageService({
