@@ -48,7 +48,11 @@ export class CanvasServices {
     this.viewport = new CanvasViewportController({
       canvas,
       getDocumentSize,
+      // The canvas fills the editor behind the overlaying projects sidebar.
+      // Keep document fitting and zoom anchored to the usable editor area.
+      leftInset: 320,
       onZoomChange: (zoom) => useEditorStore.getState().setZoom(zoom),
+      onFitZoomChange: (zoom) => useEditorStore.getState().setFitZoom(zoom),
     });
 
     this.images = new CanvasImageService({

@@ -5,7 +5,8 @@ Use this file as the first source of context before modifying this repository. K
 ## Repository
 
 - Repository: `cadornajansen/glyft`
-- Active development branch: `refactor/source-architecture`
+- Default integration branch: `main`
+- Feature work: create a task-specific branch from `main`
 - Main stack: React, Vite, TypeScript, Fabric.js, Zustand, Dexie, Tailwind CSS
 - Product: local-first browser graphics editor
 - Package manager: npm (`package-lock.json` is authoritative)

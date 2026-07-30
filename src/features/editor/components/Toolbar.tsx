@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useEditorStore } from "../state/editorStore";
 import { ExportDropdown, type ExportFormat } from "./ExportDropdown";
+import type { Project } from "../../../types";
 
 interface ToolbarProps {
   onAddRectangle: () => void;
@@ -28,6 +29,7 @@ interface ToolbarProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onExport: (format: ExportFormat) => void | Promise<void>;
+  onImportCandidate: (project: Project) => Promise<unknown>;
   onAddImage: (url: string) => void;
 }
 
@@ -43,12 +45,14 @@ export function Toolbar({
   onZoomIn,
   onZoomOut,
   onExport,
+  onImportCandidate,
   onAddImage,
 }: ToolbarProps) {
   const {
     activeTool,
     setActiveTool,
     zoom,
+    fitZoom,
     showGrid,
     setShowGrid,
     canUndo,
@@ -57,6 +61,7 @@ export function Toolbar({
   } = useEditorStore();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const relativeZoom = zoom / fitZoom;
 
   const tools = [
     {
@@ -126,18 +131,18 @@ export function Toolbar({
   return (
     <div
       id="top-toolbar"
-      className="z-20 flex h-12 w-full items-center justify-between border-b border-[#222] bg-[#0a0a0a] px-4"
+      className="relative z-20 flex h-12 w-full items-center border-b border-[#222] bg-[#0a0a0a] px-4"
     >
-      <div className="flex items-center gap-6">
+      <div className="flex min-w-0 flex-1 items-center gap-6">
         <span className="text-sm font-semibold tracking-tight text-white">
           Glyft
         </span>
 
         {currentProject ? (
-          <nav className="flex items-center gap-3 text-xs font-medium">
+          <nav className="flex min-w-0 items-center gap-3 text-xs font-medium">
             <span className="text-[#707070]">Projects</span>
             <span className="text-[#707070]">/</span>
-            <span id="header-project-name" className="text-white">
+            <span id="header-project-name" className="max-w-56 truncate text-white">
               {currentProject.name}
             </span>
             <span className="rounded border border-[#333] bg-[#1a1a1a] px-1.5 py-0.5 font-mono text-[10px] text-[#707070]">
@@ -154,7 +159,7 @@ export function Toolbar({
       </div>
 
       {currentProject && (
-        <div className="flex items-center gap-1.5 rounded border border-[#333] bg-[#1a1a1a] px-2 py-1">
+        <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded border border-[#333] bg-[#1a1a1a] px-2 py-1">
           {tools.map((tool) => {
             const Icon = tool.icon;
             const isActive = activeTool === tool.id;
@@ -200,7 +205,7 @@ export function Toolbar({
         </div>
       )}
 
-      <div className="flex items-center gap-3">
+      <div className="ml-auto flex shrink-0 items-center gap-3">
         {currentProject && (
           <>
             <div className="flex items-center gap-1 border-r border-[#222] pr-3">
@@ -260,7 +265,9 @@ export function Toolbar({
             </div>
 
             <div className="flex items-center gap-3 rounded border border-[#333] bg-[#1a1a1a] px-2 py-1 font-mono text-[10px]">
-              <span className="text-[#a1a1a1]">{Math.round(zoom * 100)}%</span>
+              <span className="text-[#a1a1a1]" title={`Actual scale: ${Math.round(zoom * 100)}%`}>
+                {Math.round(relativeZoom * 100)}%
+              </span>
               <div className="h-3 w-px bg-[#333]" />
               <div className="flex select-none gap-2">
                 <button
@@ -280,7 +287,7 @@ export function Toolbar({
               </div>
             </div>
 
-            <ExportDropdown onExport={onExport} />
+            <ExportDropdown onExport={onExport} onImportCandidate={onImportCandidate} />
           </>
         )}
       </div>

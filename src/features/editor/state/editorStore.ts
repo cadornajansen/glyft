@@ -47,6 +47,7 @@ interface EditorUIState {
   currentProject: Project | null;
   activeTool: ToolType;
   zoom: number;
+  fitZoom: number;
   showGrid: boolean;
   gridSize: number;
   selectedObjectCount: number;
@@ -70,6 +71,7 @@ interface EditorUIState {
   setCurrentProject: (project: Project | null) => void;
   setActiveTool: (tool: ToolType) => void;
   setZoom: (zoom: number) => void;
+  setFitZoom: (zoom: number) => void;
   setShowGrid: (show: boolean) => void;
   setGridSize: (size: number) => void;
   setSelectedObjectCount: (count: number) => void;
@@ -93,6 +95,7 @@ export const useEditorStore = create<EditorUIState>((set) => ({
   currentProject: null,
   activeTool: "select",
   zoom: 1,
+  fitZoom: 1,
   showGrid: false,
   gridSize: 20,
   selectedObjectCount: 0,
@@ -114,6 +117,7 @@ export const useEditorStore = create<EditorUIState>((set) => ({
   setCurrentProject: (project) => set({ currentProject: project }),
   setActiveTool: (tool) => set({ activeTool: tool }),
   setZoom: (zoom) => set({ zoom: Math.max(0.1, Math.min(10, zoom)) }),
+  setFitZoom: (zoom) => set({ fitZoom: Math.max(0.05, Math.min(20, zoom)) }),
   setShowGrid: (show) => set({ showGrid: show }),
   setGridSize: (size) => set({ gridSize: size }),
   setSelectedObjectCount: (count) => set({ selectedObjectCount: count }),

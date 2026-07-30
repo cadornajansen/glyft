@@ -1,0 +1,6 @@
+import { FileUp } from "lucide-react";
+import { READY_MADE_TEMPLATES } from "../catalog/catalog";
+import { TemplateCard } from "./TemplateCard";
+export function TemplateBrowser({ isImporting, loadingTemplateId, onImport, onInstall }: { isImporting: boolean; loadingTemplateId: string | null; onImport(): void; onInstall(template: (typeof READY_MADE_TEMPLATES)[number]): void }) {
+  return <div className="space-y-3"><div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-widest text-[#555]">Ready-made Templates</span><button type="button" disabled={isImporting} onClick={onImport} className="flex h-6 items-center gap-1 rounded border border-[#2d2d2d] bg-[#151515] px-2 text-[9px] font-semibold text-[#8d8d8d]"><FileUp size={10} />Import</button></div>{READY_MADE_TEMPLATES.length === 0 ? <div className="rounded-lg border border-dashed border-[#292929] bg-[#1a1a1a]/20 p-3 text-[10px] leading-4 text-[#707070]">Saved templates will appear here after they are added to the shared catalog.</div> : <div className="space-y-1">{READY_MADE_TEMPLATES.map((template) => <TemplateCard key={template.id} template={template} loading={loadingTemplateId === template.id} onInstall={() => onInstall(template)} />)}</div>}</div>;
+}

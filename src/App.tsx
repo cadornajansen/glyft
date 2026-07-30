@@ -9,6 +9,7 @@ import { DocumentRecoveryDialog } from "./features/projects/recovery/DocumentRec
 import { useEditorStore, type ActiveProperties } from "./features/editor/state/editorStore";
 import { updateProjectDimensions } from "./features/projects/persistence/updateProjectMetadata";
 import { useProjectSession } from "./features/projects/session/useProjectSession";
+import { useProjectImport } from "./features/projects/hooks/useProjectImport";
 import {
   Copy,
   Clipboard,
@@ -49,6 +50,12 @@ export default function App() {
     canvasId: "fabric-canvas",
     containerId: "canvas-container",
   });
+  const importTemplateCandidate = useProjectImport({
+    loadProject: handleLoadProject,
+    refreshProjects: async () => {
+      useEditorStore.getState().notifyAutosaved(Date.now());
+    },
+  });
 
   // States for interactive UI features
   const [layersPanelHeight, setLayersPanelHeight] = useState(240);
@@ -58,7 +65,8 @@ export default function App() {
   } | null>(null);
   const isResizingRef = useRef(false);
 
-  // 3. Responsive Resize Support
+  // 3. Responsive Resize Support. The left sidebar overlays this container, so
+  // opening or closing it never changes the canvas viewport dimensions.
   useEffect(() => {
     const container = document.getElementById("canvas-container");
     if (!container) return;
@@ -396,18 +404,15 @@ export default function App() {
         onZoomIn={() => canvasControllerRef.current?.zoomIn()}
         onZoomOut={() => canvasControllerRef.current?.zoomOut()}
         onExport={handleExport}
+        onImportCandidate={importTemplateCandidate}
         onAddImage={handleAddImage}
       />
 
-      <div className="flex flex-1 w-full overflow-hidden">
+      <div className="relative flex flex-1 w-full overflow-hidden">
         {/* Left Side: Projects, Starter preset options, File Drag Import */}
         <Sidebar
-          onLoadProject={async (projectId) => {
-            await handleLoadProject(projectId);
-          }}
-          onDeleteProject={async (projectId) => {
-            await handleDeleteProject(projectId);
-          }}
+          onLoadProject={handleLoadProject}
+          onDeleteProject={handleDeleteProject}
           onAddImage={handleAddImage}
           onAddSVG={handleAddSVG}
         />

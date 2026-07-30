@@ -8,7 +8,9 @@ export interface DocumentPoint {
 export interface CanvasViewportControllerOptions {
   canvas: FabricCanvas;
   getDocumentSize: () => { width: number; height: number };
+  leftInset?: number;
   onZoomChange?: (zoom: number) => void;
+  onFitZoomChange?: (zoom: number) => void;
 }
 
 /**
@@ -20,16 +22,23 @@ export interface CanvasViewportControllerOptions {
 export class CanvasViewportController {
   private readonly canvas: FabricCanvas;
   private readonly getDocumentSize: () => { width: number; height: number };
+  private readonly leftInset: number;
   private readonly onZoomChange?: (zoom: number) => void;
+  private readonly onFitZoomChange?: (zoom: number) => void;
+  private fitZoom = 1;
 
   public constructor({
     canvas,
     getDocumentSize,
+    leftInset = 0,
     onZoomChange,
+    onFitZoomChange,
   }: CanvasViewportControllerOptions) {
     this.canvas = canvas;
     this.getDocumentSize = getDocumentSize;
+    this.leftInset = leftInset;
     this.onZoomChange = onZoomChange;
+    this.onFitZoomChange = onFitZoomChange;
   }
 
   public zoomToFit(padding = 60): number {
@@ -42,14 +51,15 @@ export class CanvasViewportController {
       return this.canvas.getZoom();
     }
 
-    const availableWidth = Math.max(1, canvasWidth - padding * 2);
+    const availableViewportWidth = Math.max(1, canvasWidth - this.leftInset);
+    const availableWidth = Math.max(1, availableViewportWidth - padding * 2);
     const availableHeight = Math.max(1, canvasHeight - padding * 2);
     const zoom = Math.min(
       availableWidth / documentWidth,
       availableHeight / documentHeight,
     );
 
-    const translateX = (canvasWidth - documentWidth * zoom) / 2;
+    const translateX = this.leftInset + (availableViewportWidth - documentWidth * zoom) / 2;
     const translateY = (canvasHeight - documentHeight * zoom) / 2;
     const viewportTransform = [
       zoom,
@@ -62,7 +72,9 @@ export class CanvasViewportController {
 
     this.canvas.setViewportTransform(viewportTransform);
     this.canvas.requestRenderAll();
+    this.fitZoom = zoom;
     this.onZoomChange?.(zoom);
+    this.onFitZoomChange?.(zoom);
 
     return zoom;
   }
@@ -70,7 +82,7 @@ export class CanvasViewportController {
   public setZoom(zoomValue: number): number {
     const zoom = this.clampZoom(zoomValue);
     const center = new Point(
-      this.canvas.getWidth() / 2,
+      this.leftInset + (this.canvas.getWidth() - this.leftInset) / 2,
       this.canvas.getHeight() / 2,
     );
 
@@ -82,11 +94,11 @@ export class CanvasViewportController {
   }
 
   public zoomIn(step = 0.1): number {
-    return this.setZoom(this.canvas.getZoom() + step);
+    return this.setZoom(this.canvas.getZoom() + this.fitZoom * step);
   }
 
   public zoomOut(step = 0.1): number {
-    return this.setZoom(this.canvas.getZoom() - step);
+    return this.setZoom(this.canvas.getZoom() - this.fitZoom * step);
   }
 
   public zoomTo100(): number {
