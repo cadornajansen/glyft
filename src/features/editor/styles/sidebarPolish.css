@@ -1,5 +1,4 @@
 #left-sidebar {
-  width: 17.5rem !important;
   background: #0b0b0c !important;
 }
 
@@ -291,10 +290,6 @@
 }
 
 @media (max-width: 1200px) {
-  #left-sidebar {
-    width: 16.5rem !important;
-  }
-
   #glyft-template-project-controls button {
     padding: 0 6px !important;
   }
