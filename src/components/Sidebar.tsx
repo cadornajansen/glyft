@@ -24,11 +24,7 @@ function showWarnings(warnings: CanvasDocumentWarning[]) {
 }
 
 export function Sidebar({ onLoadProject, onDeleteProject, onAddImage, onAddSVG }: SidebarProps) {
-  const { currentProjectId, activeTab, setActiveTab, isLeftSidebarOpen, setLeftSidebarOpen, setLeftSidebarTransitioning, lastAutosaveAt, setCurrentProject } = useEditorStore();
-  const toggleSidebar = (open: boolean) => {
-    setLeftSidebarTransitioning(true);
-    setLeftSidebarOpen(open);
-  };
+  const { currentProjectId, activeTab, setActiveTab, isLeftSidebarOpen, setLeftSidebarOpen, lastAutosaveAt, setCurrentProject } = useEditorStore();
   const templateInputRef = useRef<HTMLInputElement>(null);
   const assetInputRef = useRef<HTMLInputElement>(null);
   const [loadingTemplateId, setLoadingTemplateId] = useState<string | null>(null);
@@ -48,13 +44,12 @@ export function Sidebar({ onLoadProject, onDeleteProject, onAddImage, onAddSVG }
     initial={false}
     animate={{ width: isLeftSidebarOpen ? 320 : 36 }}
     transition={{ type: "spring", stiffness: 340, damping: 32, mass: 0.75 }}
-    onAnimationComplete={() => setLeftSidebarTransitioning(false)}
-    className="relative z-30 flex h-full shrink-0 flex-col overflow-hidden border-r border-[#222] bg-[#0a0a0a]"
+    className="absolute left-0 top-0 z-30 flex h-full flex-col overflow-hidden border-r border-[#222] bg-[#0a0a0a] shadow-[18px_0_36px_rgba(0,0,0,0.18)]"
   >
     {!isLeftSidebarOpen && <button
       id="sidebar-trigger-open"
       type="button"
-      onClick={() => toggleSidebar(true)}
+      onClick={() => setLeftSidebarOpen(true)}
       aria-label="Expand projects sidebar"
       className="group flex h-full w-full flex-col items-center justify-between py-4 text-[#62626b] transition-colors hover:bg-[#111113] hover:text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
     >
@@ -66,7 +61,7 @@ export function Sidebar({ onLoadProject, onDeleteProject, onAddImage, onAddSVG }
     <div className="flex items-center gap-1.5 border-b border-[#222] bg-[#0a0a0a] p-2">
       <div className="relative flex-1"><button id="tab-projects" type="button" onClick={() => setActiveTab("projects")} className={`relative z-10 flex w-full items-center justify-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold ${activeTab === "projects" ? "text-white" : "text-[#707070]"}`}><Folder size={13} /><span>Projects</span></button>{activeTab === "projects" && <motion.div layoutId="active-tab" className="absolute inset-0 rounded-md border border-white/5 bg-[#161616]" />}</div>
       <div className="relative flex-1"><button id="tab-assets" type="button" onClick={() => setActiveTab("assets")} className={`relative z-10 flex w-full items-center justify-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold ${activeTab === "assets" ? "text-white" : "text-[#707070]"}`}><Sparkles size={13} /><span>Templates</span></button>{activeTab === "assets" && <motion.div layoutId="active-tab" className="absolute inset-0 rounded-md border border-white/5 bg-[#161616]" />}</div>
-      <button id="sidebar-trigger-close" type="button" onClick={() => toggleSidebar(false)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[#707070]"><ChevronLeft size={16} /></button>
+      <button id="sidebar-trigger-close" type="button" onClick={() => setLeftSidebarOpen(false)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[#707070]"><ChevronLeft size={16} /></button>
     </div>
     <div className="relative flex-1 overflow-y-auto p-4 scrollbar-none"><AnimatePresence mode="wait">{activeTab === "projects" ? <motion.div key="projects-panel" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.15, ease: "easeOut" }} className="space-y-3"><ProjectSidebar projects={actions.projects} activeProjectId={currentProjectId} isImporting={templateImport.isImporting} onCreate={(name, width, height) => void actions.createProject(name, width, height)} onOpen={(id) => void actions.openProject(id)} onRename={actions.rename} onDuplicate={actions.duplicate} onDelete={actions.remove} onImport={() => templateInputRef.current?.click()} /></motion.div> : <motion.div key="assets-panel" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.15, ease: "easeOut" }} className="space-y-6"><div className="space-y-3"><span className="text-[10px] font-bold uppercase tracking-widest text-[#555]">Starter Presets</span><StarterPresetGrid onCreate={(name, width, height) => void actions.createProject(name, width, height)} /></div><TemplateBrowser isImporting={templateImport.isImporting} loadingTemplateId={loadingTemplateId} onImport={() => templateInputRef.current?.click()} onInstall={(template) => void installTemplate(template)} /><div className="space-y-3"><span className="text-[10px] font-bold uppercase tracking-widest text-[#555]">Import Assets</span><div onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const file = event.dataTransfer.files?.[0]; if (file) { const transfer = new DataTransfer(); transfer.items.add(file); if (assetInputRef.current) { assetInputRef.current.files = transfer.files; assetInputRef.current.dispatchEvent(new Event("change", { bubbles: true })); } } }} onClick={() => assetInputRef.current?.click()} className="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[#222] bg-[#1a1a1a]/10 px-4 py-6 text-center"><Upload className="mb-2 text-[#555]" size={24} /><span className="text-xs font-semibold text-[#a1a1a1]">Drag & Drop Image</span><span className="mt-1 text-[10px] text-[#707070]">PNG, JPG, SVG, or WebP</span><input ref={assetInputRef} type="file" accept="image/png, image/jpeg, image/svg+xml, image/webp" onChange={importAsset} className="hidden" /></div></div></motion.div>}</AnimatePresence></div>
     <input ref={templateInputRef} type="file" accept=".glyft,application/vnd.glyft.template+json,application/json" onChange={importFile} className="hidden" />
